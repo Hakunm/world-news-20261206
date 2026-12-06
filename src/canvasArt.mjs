@@ -269,14 +269,14 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.restore();
 
     // Subtle vintage compass rose in open South Pacific
-    const crx = w * 0.10, cry = h * 0.78;
+    const crx = w * 0.11, cry = h * 0.80;
     ctx.save();
-    ctx.strokeStyle = 'rgba(66,102,128,0.45)';
+    ctx.strokeStyle = 'rgba(66,102,128,0.48)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(crx, cry, 20, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(54,88,112,0.55)';
+    ctx.fillStyle = 'rgba(54,88,112,0.58)';
     for (const [dx, dy] of [[0,-26],[26,0],[0,26],[-26,0]]) {
       ctx.beginPath();
       ctx.moveTo(crx, cry);
@@ -287,25 +287,15 @@ export function getCanvasArtScript(allPinsJson) {
     }
     ctx.restore();
 
-    // Clean map legend badge in South Pacific
-    ctx.fillStyle = 'rgba(18,29,44,0.90)';
-    ctx.beginPath();
-    ctx.roundRect(12, h - 38, 256, 26, 4);
-    ctx.fill();
-    ctx.fillStyle = '#FAF3E4';
-    ctx.textAlign = 'left';
-    ctx.font = '700 15.5px Bahnschrift, Arial Narrow, Arial, sans-serif';
-    ctx.fillText('DISPATCH ATLAS · 6 DEC 2026', 22, h - 20);
-
     // Compute positions with clean pairwise separation so ZERO numbered pins ever touch or overlap!
     const nudges = {
       '1': [-10, 6],    // Gaza/Israel
-      '2': [8, 22],     // Riyadh/Gulf
-      '3': [14, -4],    // Kyiv
-      '4': [26, 12],    // Tokyo (shifted slightly east into Pacific)
-      '5': [0, -24],    // Seoul (shifted cleanly north-east over Sea of Japan/Manchuria)
-      '11': [-16, -10], // London
-      '12': [-32, 6],   // Beijing (shifted cleanly west in North China)
+      '2': [14, 22],    // Riyadh/Gulf
+      '3': [12, -8],    // Kyiv
+      '4': [24, 10],    // Tokyo
+      '8': [-2, -26],   // Seoul
+      '10': [-14, -10], // London
+      '11': [-32, 8],   // Beijing
     };
     const numbered = MAP_PINS.filter(p => !p.dot).map(p => {
       let [px, py] = proj(p.lon, p.lat);
@@ -313,14 +303,14 @@ export function getCanvasArtScript(allPinsJson) {
       if (n) { px += n[0]; py += n[1]; }
       return { ...p, px, py };
     });
-    // Guarantee minimum 36px center-to-center distance between all numbered pins (r=15 => 6px clear gap!)
-    for (let iter = 0; iter < 12; iter++) {
+    // Guarantee minimum 46px center-to-center distance between all numbered pins (r=18 => 10px clear gap!)
+    for (let iter = 0; iter < 16; iter++) {
       for (let i = 0; i < numbered.length; i++) {
         for (let j = i + 1; j < numbered.length; j++) {
           const dx = numbered[j].px - numbered[i].px;
           const dy = numbered[j].py - numbered[i].py;
           const dist = Math.hypot(dx, dy) || 0.01;
-          const minD = 37;
+          const minD = 46;
           if (dist < minD) {
             const push = (minD - dist) * 0.52;
             const ux = dx / dist, uy = dy / dist;
@@ -331,41 +321,20 @@ export function getCanvasArtScript(allPinsJson) {
       }
     }
 
-    // Draw subtle ledger dots (pushed clear of numbered pins), then bold numbered pins 1..12 on top
-    for (const p of MAP_PINS) {
-      if (p.dot) {
-        let [px, py] = proj(p.lon, p.lat);
-        for (const np of numbered) {
-          const dx = px - np.px, dy = py - np.py;
-          const dist = Math.hypot(dx, dy) || 0.01;
-          if (dist < 26) {
-            px = np.px + (dx / dist) * 26;
-            py = np.py + (dy / dist) * 26;
-          }
-        }
-        ctx.fillStyle = p.color;
-        ctx.strokeStyle = '#FCF8EE';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(px, py, 5.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
     for (const p of numbered.sort((a, b) => Number(b.num) - Number(a.num))) {
       const { px, py } = p;
-      const r = 15;
+      const r = 18;
 
       ctx.fillStyle = p.color;
       ctx.globalAlpha = 0.24;
       ctx.beginPath();
-      ctx.arc(px, py, r + 4.5, 0, Math.PI * 2);
+      ctx.arc(px, py, r + 5, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
 
       ctx.fillStyle = p.color;
       ctx.strokeStyle = '#FCF8EE';
-      ctx.lineWidth = 2.8;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(px, py, r, 0, Math.PI * 2);
       ctx.fill();
@@ -374,7 +343,7 @@ export function getCanvasArtScript(allPinsJson) {
       ctx.fillStyle = '#FCF8EE';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '700 18px Bahnschrift, Arial Narrow, Arial, sans-serif';
+      ctx.font = '700 21px Bahnschrift, Arial Narrow, Arial, sans-serif';
       ctx.fillText(String(p.num), px, py + 1);
       ctx.textBaseline = 'alphabetic';
     }
@@ -458,7 +427,7 @@ export function getCanvasArtScript(allPinsJson) {
     ]);
     ctx.fillRect(splitBot - 10, 0, w - splitBot + 20, h);
 
-    const cx = w * 0.805, cy = h * 0.37, cr = 84;
+    const cx = w * 0.805, cy = h * 0.34, cr = 82;
     radialGlow(ctx, cx, cy, cr * 0.4, cr * 1.65, [
       [0, 'rgba(255,222,132,0.52)'],
       [0.55, 'rgba(232,168,72,0.18)'],
@@ -493,7 +462,7 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.fillStyle = '#F6CF72'; ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill();
 
     // Sunlit Jerusalem limestone Knesset colonnade
-    const ky = h * 0.68;
+    const ky = h * 0.63;
     ctx.fillStyle = makeGrad(ctx, w * 0.60, ky, w * 0.99, ky + 22, [[0, '#F7EFE0'], [1, '#C5B492']]);
     ctx.beginPath();
     ctx.moveTo(w * 0.61, ky); ctx.lineTo(w * 0.985, ky); ctx.lineTo(w * 0.995, ky + 20); ctx.lineTo(w * 0.60, ky + 20);
@@ -528,15 +497,15 @@ export function getCanvasArtScript(allPinsJson) {
 
     // Distant warm desert Riyadh skyline
     ctx.fillStyle = '#3B485E';
-    for (const [bx, bw, bh] of [[0,46,66],[42,40,98],[80,48,78],[124,42,108],[242,46,88],[286,52,66]]) {
-      ctx.fillRect(bx, h * 0.69 - bh, bw, bh + 20);
+    for (const [bx, bw, bh] of [[0,48,66],[44,44,98],[86,52,78],[134,46,108],[280,50,88],[328,56,66],[382,46,58]]) {
+      ctx.fillRect(bx, h * 0.65 - bh, bw, bh + 20);
     }
 
-    const hitX = w * 0.34, hitY = h * 0.42;
-    paintSmokeColumn(ctx, hitX + 10, hitY + 4, h * 0.04, 60, 150, 205);
+    const hitX = w * 0.34, hitY = h * 0.40;
+    paintSmokeColumn(ctx, hitX + 10, hitY + 4, h * 0.04, 60, 170, 205);
 
     // Sunlit Al Faisaliah Tower (steel blue + sunlit ivory edge + golden geodesic globe!)
-    const tx = w * 0.28, baseY = h * 0.73, apexY = h * 0.06, halfBase = 58, spireH = baseY - apexY;
+    const tx = w * 0.28, baseY = h * 0.70, apexY = h * 0.06, halfBase = 62, spireH = baseY - apexY;
     ctx.fillStyle = makeGrad(ctx, tx - halfBase, apexY, tx + halfBase, baseY, [
       [0, '#6B88A8'],
       [0.48, '#38516E'],
@@ -563,13 +532,13 @@ export function getCanvasArtScript(allPinsJson) {
     paintFireCore(ctx, hitX, hitY, 30, 206);
 
     // Bright turquoise-teal Persian Gulf foreground + burning oil tanker
-    const seaY = h * 0.67;
+    const seaY = h * 0.63;
     ctx.fillStyle = makeGrad(ctx, 0, seaY, 0, h, [[0, '#22728A'], [0.5, '#155066'], [1, '#0C3142']]);
     ctx.fillRect(0, seaY, w, h - seaY);
     ctx.strokeStyle = 'rgba(218,242,248,0.68)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, seaY); ctx.lineTo(w, seaY); ctx.stroke();
 
-    const shipX = w * 0.48, shipY = seaY + 14;
+    const shipX = w * 0.50, shipY = seaY + 14;
     paintSmokeColumn(ctx, shipX + 94, shipY - 12, h * 0.28, 48, 66, 210);
     paintFireCore(ctx, shipX + 92, shipY - 10, 22, 211);
     ctx.fillStyle = '#141D28';
@@ -630,22 +599,23 @@ export function getCanvasArtScript(allPinsJson) {
     }
 
     // Sunlit white-limestone Kyiv St. Sophia Cathedral
-    ctx.fillStyle = makeGrad(ctx, 56, h * 0.56, 280, h * 0.56, [[0, '#FFFFFF'], [0.6, '#E8EFF5'], [1, '#BDD0E0']]);
-    ctx.fillRect(62, h * 0.56, 212, h * 0.44);
-    ctx.strokeStyle = '#6B88A6'; ctx.lineWidth = 2; ctx.strokeRect(62, h * 0.56, 212, h * 0.44);
-    ctx.fillStyle = '#2B517A'; ctx.fillRect(56, h * 0.55, 224, 8);
+    const catX = 112;
+    ctx.fillStyle = makeGrad(ctx, catX - 6, h * 0.52, catX + 224, h * 0.52, [[0, '#FFFFFF'], [0.6, '#E8EFF5'], [1, '#BDD0E0']]);
+    ctx.fillRect(catX, h * 0.52, 224, h * 0.48);
+    ctx.strokeStyle = '#6B88A6'; ctx.lineWidth = 2; ctx.strokeRect(catX, h * 0.52, 224, h * 0.48);
+    ctx.fillStyle = '#2B517A'; ctx.fillRect(catX - 6, h * 0.51, 236, 8);
     // Warm sunlit arched windows
     for (let i = 0; i < 5; i++) {
       ctx.fillStyle = '#E8AE38';
-      ctx.fillRect(82 + i * 38, h * 0.68, 16, 28);
-      ctx.beginPath(); ctx.arc(90 + i * 38, h * 0.68, 8, Math.PI, 0); ctx.fill();
+      ctx.fillRect(catX + 20 + i * 40, h * 0.62, 16, 28);
+      ctx.beginPath(); ctx.arc(catX + 28 + i * 40, h * 0.62, 8, Math.PI, 0); ctx.fill();
     }
-    drawOnionDome(168, h * 0.39, 32, 40);
-    drawOnionDome(100, h * 0.49, 21, 27);
-    drawOnionDome(236, h * 0.49, 21, 27);
+    drawOnionDome(catX + 112, h * 0.36, 33, 40);
+    drawOnionDome(catX + 40, h * 0.45, 22, 27);
+    drawOnionDome(catX + 184, h * 0.45, 22, 27);
 
-    // Bold, Clean, 300px-Legible Diplomatic Gold & Navy IMF Emblem (ZERO tiny text!)
-    const mx = w * 0.745, my = h * 0.50, mr = 86;
+    // Bold, Clean, 300px-Legible Diplomatic Gold & Navy IMF Emblem (100% Perfect Circle!)
+    const mx = w * 0.745, my = h * 0.45, mr = 84;
     ctx.save();
     ctx.shadowColor = 'rgba(16,38,68,0.28)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
     ctx.beginPath(); ctx.arc(mx, my, mr + 6, 0, Math.PI * 2);
@@ -699,10 +669,10 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.lineTo(w * 0.202, h * 0.365); ctx.lineTo(w * 0.176, h * 0.315);
     ctx.lineTo(w * 0.130, h * 0.35); ctx.closePath(); ctx.fill();
 
-    // Sunlit Bank of Japan Neo-Baroque Granite Facade (left 54%)
-    const bx = 22, by = h * 0.55, bw = 312, bh = h * 0.45;
+    // Sunlit Bank of Japan Neo-Baroque Granite Facade (left 50%)
+    const bx = 26, by = h * 0.48, bw = 412, bh = h * 0.52;
     ctx.fillStyle = '#2F7A74';
-    ctx.beginPath(); ctx.ellipse(bx + bw * 0.5, by + 2, 52, 32, 0, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx + bw * 0.5, by + 2, 64, 32, 0, Math.PI, 0); ctx.fill();
     ctx.strokeStyle = '#88CFC5'; ctx.lineWidth = 2; ctx.stroke();
 
     ctx.fillStyle = makeGrad(ctx, bx, by, bx, h, [[0, '#F5EFE0'], [0.6, '#DBD0B8'], [1, '#A99C82']]);
@@ -710,49 +680,52 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.strokeStyle = '#5C5344'; ctx.lineWidth = 1.6; ctx.strokeRect(bx, by, bw, bh);
     ctx.fillStyle = '#FAF4E8'; ctx.fillRect(bx - 6, by - 4, bw + 12, 11);
     ctx.beginPath(); ctx.moveTo(bx + bw * 0.28, by - 4); ctx.lineTo(bx + bw * 0.5, by - 30); ctx.lineTo(bx + bw * 0.72, by - 4); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#243248'; ctx.fillRect(bx + 22, by + 20, bw - 44, bh - 24);
-    for (let i = 0; i < 7; i++) {
-      const colX = bx + 30 + i * 39;
-      ctx.fillStyle = '#F5EDD8'; ctx.fillRect(colX, by + 18, 13, bh - 22);
-      if (i < 6) {
+    ctx.fillStyle = '#243248'; ctx.fillRect(bx + 22, by + 18, bw - 44, bh - 22);
+    for (let i = 0; i < 9; i++) {
+      const colX = bx + 28 + i * 42;
+      ctx.fillStyle = '#F5EDD8'; ctx.fillRect(colX, by + 16, 13, bh - 20);
+      if (i < 8) {
         ctx.fillStyle = '#F6CE74';
-        ctx.fillRect(colX + 18, by + 36, 14, 26);
+        ctx.fillRect(colX + 18, by + 32, 15, 24);
       }
     }
 
-    // Bold, Clean, Sunlit Financial Step-Chart Panel on Right (high contrast ivory-parchment card!)
-    const cl = w * 0.56, cr = w * 0.95;
+    // Bold, Clean, Sunlit Financial Step-Chart Panel on Right (sits cleanly above bottom bar!)
+    const cl = w * 0.55, cr = w * 0.96, cBot = h - 64;
     ctx.save();
     ctx.shadowColor = 'rgba(20,34,54,0.22)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
-    ctx.fillStyle = 'rgba(252,248,238,0.94)';
-    ctx.beginPath(); ctx.roundRect(cl - 12, 16, cr - cl + 22, h - 32, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(252,248,238,0.95)';
+    ctx.beginPath(); ctx.roundRect(cl - 12, 14, cr - cl + 22, cBot - 14, 8); ctx.fill();
     ctx.restore();
     ctx.strokeStyle = '#8C2A3C'; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.roundRect(cl - 12, 16, cr - cl + 22, h - 32, 8); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(cl - 12, 14, cr - cl + 22, cBot - 14, 8); ctx.stroke();
 
     // Bold ascending vermilion rate step-chart
+    const span = cr - cl - 20;
     const pts = [
-      [cl + 6, h - 42], [cl + 62, h - 42], [cl + 62, h - 78], [cl + 118, h - 78],
-      [cl + 118, h - 122], [cl + 174, h - 122], [cl + 174, h - 172], [cr - 10, h - 172],
+      [cl + 4, cBot - 16], [cl + 4 + span * 0.28, cBot - 16],
+      [cl + 4 + span * 0.28, cBot - 44], [cl + 4 + span * 0.54, cBot - 44],
+      [cl + 4 + span * 0.54, cBot - 78], [cl + 4 + span * 0.78, cBot - 78],
+      [cl + 4 + span * 0.78, cBot - 118], [cr - 10, cBot - 118],
     ];
-    ctx.fillStyle = makeGrad(ctx, cl, 100, cl, h - 22, [[0, 'rgba(186,44,44,0.34)'], [1, 'rgba(186,44,44,0.04)']]);
-    ctx.beginPath(); ctx.moveTo(pts[0][0], h - 26);
+    ctx.fillStyle = makeGrad(ctx, cl, 96, cl, cBot - 8, [[0, 'rgba(186,44,44,0.34)'], [1, 'rgba(186,44,44,0.04)']]);
+    ctx.beginPath(); ctx.moveTo(pts[0][0], cBot - 8);
     for (const [px, py] of pts) ctx.lineTo(px, py);
-    ctx.lineTo(pts[pts.length - 1][0], h - 26); ctx.closePath(); ctx.fill();
+    ctx.lineTo(pts[pts.length - 1][0], cBot - 8); ctx.closePath(); ctx.fill();
 
     ctx.strokeStyle = '#B82824'; ctx.lineWidth = 6.5; ctx.lineJoin = 'round';
     ctx.beginPath(); pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py))); ctx.stroke();
-    ctx.fillStyle = '#B82824'; ctx.beginPath(); ctx.arc(cr - 14, h - 172, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#FFF8E8'; ctx.beginPath(); ctx.arc(cr - 14, h - 172, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#B82824'; ctx.beginPath(); ctx.arc(cr - 12, cBot - 118, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFF8E8'; ctx.beginPath(); ctx.arc(cr - 12, cBot - 118, 4, 0, Math.PI * 2); ctx.fill();
 
-    // Giant 300px-readable rate figure (ZERO tiny text!)
+    // Giant 300px-readable rate figure (100% undistorted!)
     ctx.textAlign = 'left';
     ctx.fillStyle = '#6E2232';
     ctx.font = '700 22px Bahnschrift, Arial Narrow, Arial, sans-serif';
-    ctx.fillText('BOJ RATE', cl + 2, 48);
+    ctx.fillText('BOJ RATE', cl + 4, 44);
     ctx.fillStyle = '#151B26';
     ctx.font = '700 62px Georgia, serif';
-    ctx.fillText('1.5%', cl + 2, 108);
+    ctx.fillText('1.5%', cl + 4, 102);
 
     paintLightFinish(ctx, w, h);
   }
@@ -795,8 +768,8 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.moveTo(0, h * 0.84); ctx.quadraticCurveTo(w * 0.42, h * 0.68, w, h * 0.74);
     ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
 
-    // Crisp sunlit White WHO Humanitarian Medical 4x4 Ambulance
-    const tx = w * 0.08, ty = h * 0.48;
+    // Crisp sunlit White WHO Humanitarian Medical 4x4 Ambulance (wheels cleanly above bottom bar!)
+    const tx = w * 0.11, ty = h * 0.35;
     ctx.fillStyle = 'rgba(32,18,10,0.34)';
     ctx.beginPath(); ctx.ellipse(tx + 104, ty + 102, 108, 12, 0, 0, Math.PI * 2); ctx.fill();
     // Roof rack + crates
@@ -826,7 +799,7 @@ export function getCanvasArtScript(allPinsJson) {
     }
 
     // Crisp crimson/white checkpoint roadblock ahead
-    const bx = w * 0.68, by = h * 0.62;
+    const bx = w * 0.67, by = h * 0.47;
     ctx.fillStyle = '#1B2028'; ctx.fillRect(bx, by - 12, 12, 92); ctx.fillRect(bx + 126, by, 10, 82);
     ctx.save(); ctx.translate(bx + 4, by + 12);
     ctx.fillStyle = '#FFFDF7'; ctx.fillRect(0, 0, 128, 18);
@@ -856,30 +829,24 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.fillRect(0, 0, midX, h);
     paintClouds(ctx, 0, 14, midX, h * 0.4, 8, 'rgba(255,255,255,0.68)', 0.52, 601);
 
-    const cx = midX * 0.5;
+    const cx = midX * 0.46;
     ctx.fillStyle = '#FFF9EC';
-    ctx.fillRect(cx - 3.5, 22, 7, 22);
-    ctx.beginPath(); ctx.ellipse(cx, 52, 17, 10, 0, Math.PI, 0); ctx.fill();
-    ctx.fillRect(cx - 13, 52, 26, 20);
-    ctx.fillStyle = makeGrad(ctx, cx - 64, 70, cx + 64, 156, [[0, '#FFFFFF'], [0.52, '#ECE5D6'], [1, '#B4C0D0']]);
+    ctx.fillRect(cx - 3.5, 34, 7, 18);
+    ctx.beginPath(); ctx.ellipse(cx, 60, 17, 9, 0, Math.PI, 0); ctx.fill();
+    ctx.fillRect(cx - 13, 60, 26, 18);
+    ctx.fillStyle = makeGrad(ctx, cx - 64, 76, cx + 64, 152, [[0, '#FFFFFF'], [0.52, '#ECE5D6'], [1, '#B4C0D0']]);
     ctx.beginPath();
-    ctx.moveTo(cx - 64, 154); ctx.bezierCurveTo(cx - 62, 92, cx - 30, 70, cx, 70);
-    ctx.bezierCurveTo(cx + 30, 70, cx + 62, 92, cx + 64, 154); ctx.closePath(); ctx.fill();
+    ctx.moveTo(cx - 64, 150); ctx.bezierCurveTo(cx - 62, 94, cx - 30, 76, cx, 76);
+    ctx.bezierCurveTo(cx + 30, 76, cx + 62, 94, cx + 64, 150); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = 'rgba(54,72,96,0.35)'; ctx.lineWidth = 1.8;
     for (const rx of [-40, -20, 0, 20, 40]) {
-      ctx.beginPath(); ctx.moveTo(cx + rx, 154); ctx.quadraticCurveTo(cx + rx * 0.68, 94, cx, 70); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + rx, 150); ctx.quadraticCurveTo(cx + rx * 0.68, 96, cx, 76); ctx.stroke();
     }
-    ctx.fillStyle = '#F0E8D6'; ctx.fillRect(cx - 78, 154, 156, 18);
-    ctx.fillStyle = '#1D3354'; ctx.fillRect(cx - 108, 172, 216, h - 172);
-    for (let i = 0; i < 8; i++) {
-      ctx.fillStyle = '#F5EFE0'; ctx.fillRect(cx - 92 + i * 24, 180, 9, h - 180);
+    ctx.fillStyle = '#F0E8D6'; ctx.fillRect(cx - 82, 150, 164, 15);
+    ctx.fillStyle = '#1D3354'; ctx.fillRect(cx - 116, 165, 232, h - 165);
+    for (let i = 0; i < 9; i++) {
+      ctx.fillStyle = '#F5EFE0'; ctx.fillRect(cx - 102 + i * 24, 172, 9, h - 172);
     }
-    // Crisp bold '28 stamp
-    ctx.fillStyle = '#B82820';
-    ctx.beginPath(); ctx.roundRect(14, 14, 62, 34, 4); ctx.fill();
-    ctx.fillStyle = '#FFF9EE'; ctx.textAlign = 'center';
-    ctx.font = '700 24px Bahnschrift, Arial Narrow, Arial, sans-serif';
-    ctx.fillText('’28', 45, 39);
     ctx.restore();
 
     // RIGHT: RADIANT BRAZILIAN EMERALD-GOLD DAYLIGHT + NIEMEYER STF ARCHES & SCALES
@@ -889,19 +856,19 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.fillRect(midX, 0, midX, h);
 
     const bx = midX + midX * 0.5;
-    // Niemeyer white marble colonnade
-    const stfY = 172;
+    // Niemeyer white marble colonnade spanning full right half
+    const stfY = 158;
     ctx.fillStyle = '#123A2B'; ctx.fillRect(midX, stfY + 12, midX, h - stfY - 12);
-    ctx.fillStyle = '#FAF5E8'; ctx.fillRect(midX + 14, stfY, midX - 28, 15);
-    for (let i = 0; i < 5; i++) {
-      const px = midX + 34 + i * 44;
+    ctx.fillStyle = '#FAF5E8'; ctx.fillRect(midX + 16, stfY, midX - 32, 14);
+    for (let i = 0; i < 6; i++) {
+      const px = midX + 42 + i * 52;
       ctx.fillStyle = '#FBF6EA';
       ctx.beginPath();
-      ctx.moveTo(px - 16, stfY + 13); ctx.quadraticCurveTo(px - 2, stfY + 52, px - 4, h);
-      ctx.lineTo(px + 4, h); ctx.quadraticCurveTo(px + 2, stfY + 52, px + 16, stfY + 13); ctx.closePath(); ctx.fill();
+      ctx.moveTo(px - 16, stfY + 13); ctx.quadraticCurveTo(px - 2, stfY + 46, px - 4, h);
+      ctx.lineTo(px + 4, h); ctx.quadraticCurveTo(px + 2, stfY + 46, px + 16, stfY + 13); ctx.closePath(); ctx.fill();
     }
     // Bold Luminous Gold Scales of Justice
-    const sx = bx, sy = 86;
+    const sx = bx, sy = 78;
     radialGlow(ctx, sx, sy, 4, 88, [[0, 'rgba(255,240,164,0.52)'], [1, 'rgba(255,240,164,0)']]);
     ctx.strokeStyle = '#FFF2B2'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath();
@@ -947,36 +914,36 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.fillStyle = 'rgba(255,214,126,0.82)';
     for (let a = 0; a < 4; a++) { ctx.beginPath(); ctx.arc(22 + a * 20, h*0.47, 7, Math.PI, 0); ctx.fill(); }
 
-    // Turquoise-cobalt Pacific bay & moonlit crescent surf
-    ctx.fillStyle = makeGrad(ctx, 0, h*0.46, 0, h*0.72, [[0, '#1D6B8C'], [1, '#12465E']]);
-    ctx.fillRect(0, h*0.46, w, h*0.26);
-    ctx.strokeStyle = 'rgba(248,246,238,0.92)'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(0, h*0.65); ctx.quadraticCurveTo(w*0.5, h*0.48, w, h*0.65); ctx.stroke();
+    // Turquoise-cobalt Pacific bay & moonlit crescent surf (lifted above bottom bar!)
+    ctx.fillStyle = makeGrad(ctx, 0, h*0.42, 0, h*0.64, [[0, '#1D6B8C'], [1, '#12465E']]);
+    ctx.fillRect(0, h*0.42, w, h*0.24);
+    ctx.strokeStyle = 'rgba(248,246,238,0.92)'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(0, h*0.58); ctx.quadraticCurveTo(w*0.5, h*0.44, w, h*0.58); ctx.stroke();
 
     // Dark crescent sand bathed in radiant collective candlelight glow!
     ctx.fillStyle = '#23202B';
-    ctx.beginPath(); ctx.moveTo(0, h*0.67); ctx.quadraticCurveTo(w*0.5, h*0.51, w, h*0.67);
+    ctx.beginPath(); ctx.moveTo(0, h*0.60); ctx.quadraticCurveTo(w*0.5, h*0.46, w, h*0.60);
     ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-    radialGlow(ctx, w*0.5, h*0.84, 24, w*0.54, [[0, 'rgba(255,204,88,0.68)'], [0.6, 'rgba(236,148,46,0.28)'], [1, 'rgba(236,148,46,0)']]);
+    radialGlow(ctx, w*0.5, h*0.72, 24, w*0.54, [[0, 'rgba(255,204,88,0.72)'], [0.6, 'rgba(236,148,46,0.28)'], [1, 'rgba(236,148,46,0)']]);
 
     const randC = mulberry32(708);
     for (let row = 0; row < 3; row++) {
-      const cnt = 28 - row * 4;
+      const cnt = 34 - row * 5;
       for (let i = 0; i < cnt; i++) {
         const t = (i + 0.5) / cnt;
         const px = 12 + t * (w - 24) + (randC() - 0.5) * 8;
-        const ay = h * (0.71 + row * 0.10) - Math.sin(t * Math.PI) * (22 - row * 5);
-        const s = 0.78 + row * 0.22;
+        const ay = h * (0.63 + row * 0.085) - Math.sin(t * Math.PI) * (20 - row * 4);
+        const s = 0.78 + row * 0.2;
         ctx.fillStyle = row === 2 ? '#111018' : '#191722';
-        ctx.beginPath(); ctx.arc(px, ay - 13 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(px - 9 * s, ay + 13 * s); ctx.quadraticCurveTo(px, ay - 10 * s, px + 9 * s, ay + 13 * s); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(px, ay - 12 * s, 4.8 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(px - 8.5 * s, ay + 12 * s); ctx.quadraticCurveTo(px, ay - 9 * s, px + 8.5 * s, ay + 12 * s); ctx.closePath(); ctx.fill();
       }
     }
-    for (let i = 0; i < 58; i++) {
-      const t = (i + 0.5) / 58;
+    for (let i = 0; i < 68; i++) {
+      const t = (i + 0.5) / 68;
       const cx = 14 + t * (w - 28) + (randC() - 0.5) * 20;
       const d = randC();
-      const by = h * (0.73 + d * 0.22) - Math.sin(t * Math.PI) * 22;
+      const by = h * (0.64 + d * 0.18) - Math.sin(t * Math.PI) * 18;
       radialGlow(ctx, cx, by, 1, 13 + d * 17, [[0, 'rgba(255,250,206,0.96)'], [0.38, 'rgba(255,198,78,0.58)'], [1, 'rgba(240,132,32,0)']]);
       ctx.fillStyle = '#FFF9D0';
       ctx.beginPath(); ctx.ellipse(cx, by, 2.2 + d * 1.4, 4.5 + d * 3, 0, 0, Math.PI * 2); ctx.fill();
@@ -1000,21 +967,21 @@ export function getCanvasArtScript(allPinsJson) {
       ctx.lineWidth = 3.2 - k * 0.4;
       ctx.beginPath(); ctx.moveTo(10 + k * 12, h * 0.58); ctx.quadraticCurveTo(w * 0.24, h * (0.12 + k * 0.06), splitTop - 10 - k * 8, h * 0.58); ctx.stroke();
     }
-    ctx.fillStyle = '#202B3E'; ctx.fillRect(0, h * 0.66, splitTop, h * 0.34);
-    for (let k = 0; k < 8; k++) {
+    ctx.fillStyle = '#202B3E'; ctx.fillRect(0, h * 0.58, splitTop, h * 0.42);
+    for (let k = 0; k < 12; k++) {
       ctx.fillStyle = k % 2 === 0 ? '#2D8CE0' : '#F4F7FA';
-      ctx.fillRect(k * 34, h * 0.66, 34, 8);
+      ctx.fillRect(k * 34, h * 0.58, 34, 8);
     }
-    // Checkered flag top-left
+    // Checkered flag tucked cleanly below top-left badge
     for (let r = 0; r < 2; r++) {
       for (let c = 0; c < 4; c++) {
         ctx.fillStyle = (r + c) % 2 === 0 ? '#FCF8EE' : '#181E2C';
-        ctx.fillRect(14 + c * 14, 14 + r * 14, 14, 14);
+        ctx.fillRect(20 + c * 13, 56 + r * 13, 13, 13);
       }
     }
-    // High-speed streaks + Red Bull F1 Car (Red Soft Tires!)
+    // High-speed streaks + Red Bull F1 Car (lifted cleanly above bottom bar!)
     ctx.save();
-    ctx.translate(8, h * 0.50);
+    ctx.translate(48, h * 0.36);
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(115, 72, 108, 11, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#122248'; ctx.fillRect(8, 22, 24, 34);
     ctx.fillStyle = '#E62A36'; ctx.fillRect(10, 22, 20, 8);
@@ -1038,16 +1005,20 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.fillStyle = makeGrad(ctx, splitBot, 0, w, h, [[0, '#147E9E'], [0.5, '#25A8CA'], [1, '#126D88']]);
     ctx.fillRect(splitBot - 10, 0, w - splitBot + 20, h);
     ctx.strokeStyle = 'rgba(202,248,255,0.58)'; ctx.lineWidth = 2;
-    for (const poly of [[[260,8],[332,4],[350,52],[284,68]],[[332,4],[418,10],[436,60],[350,52]],[[418,10],[486,4],[490,62],[436,60]]]) {
+    for (const poly of [
+      [[w*0.50,8],[w*0.64,4],[w*0.67,52],[w*0.55,66]],
+      [[w*0.64,4],[w*0.80,10],[w*0.83,58],[w*0.67,52]],
+      [[w*0.80,10],[w*0.97,4],[w*0.98,60],[w*0.83,58]]
+    ]) {
       ctx.fillStyle = 'rgba(180,244,255,0.16)';
       ctx.beginPath(); poly.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py))); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    for (const [ly, col] of [[h*0.58, '#FBE072'], [h*0.80, '#F05B4A']]) {
+    for (const [ly, col] of [[h*0.48, '#FBE072'], [h*0.68, '#F05B4A']]) {
       ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.setLineDash([12, 7]);
       ctx.beginPath(); ctx.moveTo(splitBot, ly); ctx.lineTo(w, ly); ctx.stroke();
     }
     ctx.setLineDash([]);
-    const sy = h * 0.69;
+    const sy = h * 0.58;
     ctx.strokeStyle = 'rgba(255,255,255,0.94)'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(splitBot + 10, sy + 2); ctx.bezierCurveTo(w*0.58, sy - 14, w*0.68, sy + 14, w*0.78, sy - 2); ctx.stroke();
     ctx.fillStyle = '#082E3E';
@@ -1056,14 +1027,14 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.strokeStyle = '#082E3E'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.moveTo(w*0.78, sy - 4); ctx.quadraticCurveTo(w*0.81, sy - 26, w*0.865, sy - 10); ctx.stroke();
 
-    // Big bold 300px-readable World Record time (ZERO tiny sub-bars!)
+    // Big bold 300px-readable World Record time (100% undistorted!)
     ctx.fillStyle = 'rgba(7,36,52,0.88)';
-    ctx.beginPath(); ctx.roundRect(w - 178, 16, 164, 58, 6); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(w - 178, 14, 164, 54, 6); ctx.fill();
     ctx.strokeStyle = '#A6F2FF'; ctx.lineWidth = 2.2; ctx.stroke();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FFF5C4';
     ctx.font = '700 38px Georgia, serif';
-    ctx.fillText('22.57s', w - 96, 56);
+    ctx.fillText('22.57s', w - 96, 53);
     ctx.restore();
 
     ctx.strokeStyle = '#F6F0E3'; ctx.lineWidth = 7;
@@ -1092,12 +1063,12 @@ export function getCanvasArtScript(allPinsJson) {
 
     // Sunlit stone lawn foreground
     ctx.fillStyle = '#4F7C4D';
-    ctx.fillRect(0, h * 0.80, w, h * 0.20);
+    ctx.fillRect(0, h * 0.72, w, h * 0.28);
     ctx.fillStyle = '#E6DDC6';
-    ctx.beginPath(); ctx.moveTo(w * 0.38, h * 0.80); ctx.lineTo(w * 0.62, h * 0.80); ctx.lineTo(w * 0.74, h); ctx.lineTo(w * 0.26, h); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w * 0.38, h * 0.72); ctx.lineTo(w * 0.62, h * 0.72); ctx.lineTo(w * 0.74, h); ctx.lineTo(w * 0.26, h); ctx.closePath(); ctx.fill();
 
-    // Iconic Cheong Wa Dae Main Hall + Sweeping Cobalt-Blue Giwa Roof!
-    const bx = w * 0.14, bw = w * 0.72, wallY = h * 0.54, wallH = h * 0.28;
+    // Iconic Cheong Wa Dae Main Hall + Sweeping Cobalt-Blue Giwa Roof (lifted cleanly above bottom bar!)
+    const bx = w * 0.16, bw = w * 0.68, wallY = h * 0.48, wallH = h * 0.26;
     ctx.fillStyle = '#F2ECE0';
     ctx.fillRect(bx + 24, wallY, bw - 48, wallH);
     ctx.fillStyle = '#1E2D3D';
@@ -1132,23 +1103,23 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.fillRect(0, 0, w, h);
     paintClouds(ctx, 0, 8, w, h * 0.32, 8, 'rgba(255,255,255,0.68)', 0.52, 910);
 
-    // Coastal harbor sea & concrete quay
-    ctx.fillStyle = '#1D5E78'; ctx.fillRect(0, h * 0.68, w, h * 0.32);
-    ctx.fillStyle = '#737A82'; ctx.fillRect(0, h * 0.74, w, h * 0.26);
+    // Coastal harbor sea & concrete quay (lifted cleanly above bottom bar!)
+    ctx.fillStyle = '#1D5E78'; ctx.fillRect(0, h * 0.60, w, h * 0.40);
+    ctx.fillStyle = '#737A82'; ctx.fillRect(0, h * 0.66, w, h * 0.34);
 
     // Towering red-and-white container port gantry cranes
     ctx.strokeStyle = '#B82E25'; ctx.lineWidth = 5;
-    for (const cx of [w * 0.18, w * 0.78]) {
+    for (const cx of [w * 0.18, w * 0.82]) {
       ctx.beginPath();
-      ctx.moveTo(cx - 24, h * 0.74); ctx.lineTo(cx - 10, h * 0.22); ctx.lineTo(cx + 10, h * 0.22); ctx.lineTo(cx + 24, h * 0.74);
-      ctx.moveTo(cx - 46, h * 0.32); ctx.lineTo(cx + 58, h * 0.20);
+      ctx.moveTo(cx - 24, h * 0.66); ctx.lineTo(cx - 10, h * 0.18); ctx.lineTo(cx + 10, h * 0.18); ctx.lineTo(cx + 24, h * 0.66);
+      ctx.moveTo(cx - 46, h * 0.28); ctx.lineTo(cx + 58, h * 0.16);
       ctx.stroke();
     }
 
     // Colorful stacked shipping containers along quay
     const boxes = [
-      [22, 146, 72, 26, '#C23A2B'], [98, 146, 72, 26, '#1E588A'], [216, 146, 72, 26, '#D48C28'], [292, 146, 72, 26, '#1B6E52'],
-      [42, 118, 72, 26, '#246696'], [264, 118, 72, 26, '#B8342A'],
+      [18, 128, 72, 26, '#C23A2B'], [94, 128, 72, 26, '#1E588A'], [220, 128, 72, 26, '#D48C28'], [296, 128, 72, 26, '#1B6E52'],
+      [38, 100, 72, 26, '#246696'], [268, 100, 72, 26, '#B8342A'],
     ];
     for (const [bx, by, bw, bh, col] of boxes) {
       const sy = h * (by / 200), sh = h * (bh / 200), sx = w * (bx / 384), sw = w * (bw / 384);
@@ -1156,8 +1127,8 @@ export function getCanvasArtScript(allPinsJson) {
       ctx.strokeStyle = '#18202A'; ctx.lineWidth = 1.8; ctx.strokeRect(sx, sy, sw, sh);
     }
 
-    // Crisp Navy & Amber Cyber Lock Shield in Center
-    const sx = w * 0.50, sy = h * 0.48;
+    // Crisp Navy & Amber Cyber Lock Shield in Center (100% undistorted & clear of bottom bar!)
+    const sx = w * 0.50, sy = h * 0.43;
     ctx.save();
     ctx.shadowColor = 'rgba(14,22,36,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
     ctx.fillStyle = '#132238';
@@ -1235,8 +1206,8 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.fillStyle = '#D8FAFF';
     for (const [nx, ny] of nodes) { ctx.beginPath(); ctx.arc(nx, ny, 5.5, 0, Math.PI * 2); ctx.fill(); }
 
-    // Bold Crimson & Ivory PAUSE Emblem
-    const cx = w * 0.5, cy = h * 0.5, r = 56;
+    // Bold Crimson & Ivory PAUSE Emblem (100% perfect circle, lifted clear of bottom bar!)
+    const cx = w * 0.5, cy = h * 0.42, r = 52;
     ctx.save();
     ctx.shadowColor = 'rgba(10,18,32,0.42)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
     ctx.fillStyle = '#B82820'; ctx.strokeStyle = '#FCF8EE'; ctx.lineWidth = 5;

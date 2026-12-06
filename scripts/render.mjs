@@ -37,10 +37,10 @@ try {
 
   const audit = await page.evaluate(() => {
     const renderedCount = window.__artRendered || 0;
-    const sheet = document.querySelector('.sheet');
+    const sheet = document.querySelector('.page') || document.querySelector('.sheet');
     const sheetRect = sheet.getBoundingClientRect();
     const clips = [];
-    for (const el of document.querySelectorAll('.headline, .deck, .card, .meta, .ledger-item, .ledger-col, .ledger-wrap')) {
+    for (const el of document.querySelectorAll('.headline, .deck, .why, .idx-row, .audit-bar, .mast-ribbon, .num-lbl, .hero-card, .sub-card, .lower-band')) {
       const r = el.getBoundingClientRect();
       if (r.bottom > sheetRect.bottom + 0.5 || r.right > sheetRect.right + 0.5) {
         clips.push({
@@ -62,7 +62,7 @@ try {
         });
       }
     }
-    const bottomEl = document.querySelector('.ledger-wrap') || document.querySelector('.wire');
+    const bottomEl = document.querySelector('.footer-band') || document.querySelector('.ledger-wrap');
     const bottomRect = bottomEl.getBoundingClientRect();
     return {
       renderedCount,
@@ -107,11 +107,11 @@ try {
   // Also save full PNG + 300px thumbnail to auditDir if requested
   if (auditDir) {
     mkdirSync(auditDir, { recursive: true });
-    const fullAuditPng = resolve(auditDir, 'v5-full.png');
+    const fullAuditPng = resolve(auditDir, 'v6-full.png');
     await page.screenshot({ path: fullAuditPng, type: 'png', clip: { x: 0, y: 0, width: 1024, height: 1024 } });
-    copyFileSync(out300, resolve(auditDir, 'v5-300px.png'));
+    copyFileSync(out300, resolve(auditDir, 'v6-300px.png'));
     console.log('Saved audit full  ->', fullAuditPng);
-    console.log('Saved audit 300px ->', resolve(auditDir, 'v5-300px.png'));
+    console.log('Saved audit 300px ->', resolve(auditDir, 'v6-300px.png'));
   }
 
   console.log('Saved 1024px ->', outPng);
