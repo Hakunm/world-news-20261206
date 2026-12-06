@@ -10,7 +10,7 @@ export const EDITION = {
   tickerItems: [
     {
       region: 'LAKE BAIKAL',
-      text: 'M6.0 quake strikes Siberia (no casualties)',
+      text: 'M6.0 quake strikes Siberia (no injuries)',
     },
     {
       region: 'SUDAN',
@@ -31,7 +31,7 @@ export const STORIES = [
     beat: 'MIDDLE EAST · CONFLICT & POLITICS',
     accent: '#B82E25',
     headline: 'Israeli Strike Kills Hamas Military Chief; Coalition Deadline Hits Midnight',
-    deck: 'Israel & Hamas confirm an overnight Gaza City airstrike killed commander Nafiz Sobaih. Meanwhile, opposition leader Gadi Eisenkot faces a midnight mandate deadline to form a coalition and unseat Netanyahu.',
+    deck: 'Israel & Hamas confirm an overnight Gaza City airstrike killed commander Nafiz Sobaih. Opposition leader Gadi Eisenkot faces a midnight mandate deadline to form a coalition and unseat Netanyahu.',
     mapPins: [{ num: '1', lon: 34.8, lat: 31.5, color: '#B82E25' }],
   },
   {
@@ -40,8 +40,8 @@ export const STORIES = [
     region: 'HORMUZ & DOHA',
     beat: 'ENERGY & DIPLOMACY',
     accent: '#1A535C',
-    headline: 'Iran Claims Tanker Hit Mine Off Hormuz',
-    deck: 'Tehran reports an oil tanker ablaze east of the strait (unverified). At Doha Forum finale, Russia’s Lavrov rules out Ukraine NATO entry.',
+    headline: 'Iran Claims Hormuz Tanker Mine; Doha Forum Closes',
+    deck: 'Tehran reports an oil tanker ablaze east of the strait (unverified). At Doha Forum Day 2, Russia’s Lavrov rules out Ukraine NATO entry as Gulf–Iran talks meet.',
     mapPins: [{ num: '2', lon: 56.2, lat: 26.2, color: '#1A535C' }],
   },
   {
@@ -51,7 +51,7 @@ export const STORIES = [
     beat: 'SOUTH ASIA · ECONOMY',
     accent: '#B86A1B',
     headline: 'Barrick Halts Reko Diq Mine',
-    deck: 'Canadian miner suspends Balochistan copper-gold project after militant attack kills 8 staff & contractors.',
+    deck: 'Canadian miner suspends Balochistan copper-gold project after militant camp attack kills 8 staff & contractors.',
     mapPins: [{ num: '3', lon: 62.1, lat: 29.1, color: '#B86A1B' }],
   },
   {
@@ -60,7 +60,7 @@ export const STORIES = [
     region: 'LONDON · BBC',
     beat: 'EUROPE · AI & TECH',
     accent: '#1C3557',
-    headline: 'Tallinn Urges Frontier AI Halt',
+    headline: 'Jaan Tallinn Urges AI Halt',
     deck: 'Skype co-founder & Anthropic investor warns on BBC Sunday of existential risks, calling for a global training moratorium.',
     mapPins: [{ num: '4', lon: -0.1, lat: 51.5, color: '#1C3557' }],
   },
@@ -94,7 +94,7 @@ export const STORIES = [
     beat: 'OCEANIA · SOCIETY',
     accent: '#9C5A16',
     headline: '15,000 Hold Bondi Beach Vigil',
-    deck: 'Crowds & PM Albanese gather at Bondi ahead of the 1st anniversary of the 2025 Hanukkah mass shooting.',
+    deck: 'Crowds & PM Albanese honor victims ahead of 1st anniversary of the 2025 Hanukkah mass shooting.',
     mapPins: [{ num: '7', lon: 151.2, lat: -33.9, color: '#9C5A16' }],
   },
   {

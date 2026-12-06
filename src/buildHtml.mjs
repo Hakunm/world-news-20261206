@@ -147,9 +147,9 @@ export function buildEditionHtml() {
   /* UPPER TIER: LEAD + RIGHT STACK (MAP + GULF) */
   .upper-grid {
     display: grid;
-    grid-template-columns: 564px 1fr;
+    grid-template-columns: 560px 1fr;
     gap: 14px;
-    padding-bottom: 9px;
+    padding-bottom: 8px;
     border-bottom: 1.5px solid #2A313E;
     margin-bottom: 8px;
   }
@@ -160,11 +160,11 @@ export function buildEditionHtml() {
   .right-stack {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
 
   .map-box {
-    border: 1px solid #9D9480;
+    border: 1px solid #8F8774;
     background: #D6E3EB;
     line-height: 0;
     border-radius: 2px;
@@ -173,13 +173,13 @@ export function buildEditionHtml() {
   .map-box svg {
     display: block;
     width: 100%;
-    height: 148px;
+    height: 162px;
   }
 
   /* GULF HORIZONTAL CARD */
   .gulf-card {
     display: grid;
-    grid-template-columns: 142px 1fr;
+    grid-template-columns: 146px 1fr;
     gap: 10px;
     align-items: start;
     padding-top: 2px;
@@ -190,7 +190,7 @@ export function buildEditionHtml() {
     overflow: hidden;
     line-height: 0;
   }
-  .gulf-art svg { display: block; width: 142px; height: 128px; }
+  .gulf-art svg { display: block; width: 146px; height: 136px; }
   .gulf-body {
     display: flex;
     flex-direction: column;
@@ -294,15 +294,15 @@ export function buildEditionHtml() {
 
   .gulf-body .headline {
     font-family: Georgia, "Bookman Old Style", serif;
-    font-size: 18px;
+    font-size: 16.8px;
     font-weight: 700;
-    line-height: 1.14;
+    line-height: 1.13;
     color: #12161E;
   }
   .gulf-body .deck {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 12.8px;
-    line-height: 1.28;
+    font-size: 12.2px;
+    line-height: 1.25;
     color: #262C36;
   }
 
