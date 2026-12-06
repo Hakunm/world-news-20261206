@@ -396,13 +396,13 @@ export function getCanvasArtScript(allPinsJson) {
     paintSmokeColumn(ctx, blastX, blastY, h * 0.04, 82, -24, 103);
     paintFireCore(ctx, blastX, blastY - 6, 36, 104);
 
-    // Layered warm terracotta & plum Mediterranean cityscape
+    // Layered warm terracotta & plum Mediterranean cityscape spanning full left half
     ctx.fillStyle = '#5E383C';
-    for (const [bx, bw, bh] of [[0,58,100],[54,68,128],[118,62,114],[176,72,140],[244,62,112],[302,80,124],[378,72,106],[446,96,128]]) {
+    for (const [bx, bw, bh] of [[0,62,102],[58,72,130],[126,66,114],[188,76,142],[260,66,112],[322,84,126],[402,76,108],[474,92,132],[562,78,116],[636,86,128],[718,96,112]]) {
       ctx.fillRect(bx, h - bh - 34, bw, bh + 34);
     }
     ctx.fillStyle = '#241B26';
-    for (const [bx, bw, bh] of [[0,72,82],[68,52,104],[232,68,94],[294,54,72],[430,76,108],[496,74,92]]) {
+    for (const [bx, bw, bh] of [[0,76,84],[72,56,106],[244,72,96],[312,62,76],[448,80,110],[524,78,94],[622,82,102],[700,98,86]]) {
       ctx.fillRect(bx, h - bh - 34, bw, bh + 34);
     }
     // Iconic Mosque dome & minaret backlit by golden sun
@@ -518,15 +518,15 @@ export function getCanvasArtScript(allPinsJson) {
 
     // Distant warm desert Riyadh skyline + sandstone city base (NO ocean under Riyadh!)
     ctx.fillStyle = '#3B485E';
-    for (const [bx, bw, bh] of [[0,52,78],[48,46,112],[92,52,88],[140,46,120],[284,54,96],[334,58,76],[388,52,68]]) {
+    for (const [bx, bw, bh] of [[0,42,74],[38,38,108],[74,42,84],[198,42,92],[236,48,72]]) {
       ctx.fillRect(bx, h * 0.80 - bh, bw, bh + 34);
     }
     ctx.fillStyle = makeGrad(ctx, 0, h * 0.80, 0, h, [[0, '#C8925A'], [1, '#7D512C']]);
     ctx.fillRect(0, h * 0.80, splitTop + 12, h * 0.20);
 
-    const tx = w * 0.24, baseY = h * 0.84, apexY = h * 0.08, halfBase = 62, spireH = baseY - apexY;
-    const hitX = tx + 46, hitY = h * 0.44;
-    paintSmokeColumn(ctx, hitX + 10, hitY + 4, h * 0.04, 58, 120, 205);
+    const tx = w * 0.23, baseY = h * 0.84, apexY = h * 0.08, halfBase = 52, spireH = baseY - apexY;
+    const hitX = tx + 38, hitY = h * 0.44;
+    paintSmokeColumn(ctx, hitX + 8, hitY + 4, h * 0.04, 48, 86, 205);
 
     ctx.fillStyle = makeGrad(ctx, tx - halfBase, apexY, tx + halfBase, baseY, [
       [0, '#6B88A8'],
@@ -572,21 +572,21 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.strokeStyle = 'rgba(218,242,248,0.72)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(splitBot - 10, seaY); ctx.lineTo(w, seaY); ctx.stroke();
 
-    const shipX = w * 0.56, shipY = seaY + 24;
-    paintSmokeColumn(ctx, shipX + 108, shipY - 14, h * 0.14, 52, 86, 210);
-    paintFireCore(ctx, shipX + 106, shipY - 12, 24, 211);
+    const shipX = w * 0.52, shipY = seaY + 24;
+    paintSmokeColumn(ctx, shipX + 94, shipY - 14, h * 0.14, 46, 68, 210);
+    paintFireCore(ctx, shipX + 92, shipY - 12, 22, 211);
     ctx.fillStyle = '#141D28';
     ctx.beginPath();
-    ctx.moveTo(shipX, shipY - 14); ctx.lineTo(shipX + 246, shipY - 14); ctx.lineTo(shipX + 272, shipY - 2);
-    ctx.lineTo(shipX + 250, shipY + 16); ctx.lineTo(shipX + 14, shipY + 16); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#BD3522'; ctx.fillRect(shipX + 14, shipY + 9, 236, 5.5);
-    ctx.fillStyle = '#243448'; ctx.fillRect(shipX + 16, shipY - 38, 42, 24);
-    ctx.fillStyle = '#C93A24'; ctx.fillRect(shipX + 22, shipY - 50, 16, 12);
+    ctx.moveTo(shipX, shipY - 14); ctx.lineTo(shipX + 212, shipY - 14); ctx.lineTo(shipX + 236, shipY - 2);
+    ctx.lineTo(shipX + 216, shipY + 16); ctx.lineTo(shipX + 12, shipY + 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#BD3522'; ctx.fillRect(shipX + 12, shipY + 9, 204, 5.5);
+    ctx.fillStyle = '#243448'; ctx.fillRect(shipX + 14, shipY - 38, 38, 24);
+    ctx.fillStyle = '#C93A24'; ctx.fillRect(shipX + 20, shipY - 50, 15, 12);
     const rs = mulberry32(215);
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 24; i++) {
       ctx.fillStyle = rs() > 0.4 ? '#F59B42' : '#FFE08A';
       ctx.globalAlpha = 0.38 + rs() * 0.48;
-      ctx.fillRect(shipX + 106 + (rs() - 0.5) * 96 - 16, shipY + 18 + rs() * (h - shipY - 24), 18 + rs() * 36, 2.4);
+      ctx.fillRect(shipX + 92 + (rs() - 0.5) * 86 - 16, shipY + 18 + rs() * (h - shipY - 24), 16 + rs() * 32, 2.4);
     }
     ctx.globalAlpha = 1;
     ctx.restore();
@@ -637,23 +637,23 @@ export function getCanvasArtScript(allPinsJson) {
     }
 
     // Sunlit white-limestone Kyiv St. Sophia Cathedral
-    const catX = 112;
-    ctx.fillStyle = makeGrad(ctx, catX - 6, h * 0.52, catX + 224, h * 0.52, [[0, '#FFFFFF'], [0.6, '#E8EFF5'], [1, '#BDD0E0']]);
-    ctx.fillRect(catX, h * 0.52, 224, h * 0.48);
-    ctx.strokeStyle = '#6B88A6'; ctx.lineWidth = 2; ctx.strokeRect(catX, h * 0.52, 224, h * 0.48);
-    ctx.fillStyle = '#2B517A'; ctx.fillRect(catX - 6, h * 0.51, 236, 8);
+    const catX = 28;
+    ctx.fillStyle = makeGrad(ctx, catX - 6, h * 0.52, catX + 204, h * 0.52, [[0, '#FFFFFF'], [0.6, '#E8EFF5'], [1, '#BDD0E0']]);
+    ctx.fillRect(catX, h * 0.52, 204, h * 0.48);
+    ctx.strokeStyle = '#6B88A6'; ctx.lineWidth = 2; ctx.strokeRect(catX, h * 0.52, 204, h * 0.48);
+    ctx.fillStyle = '#2B517A'; ctx.fillRect(catX - 6, h * 0.51, 216, 8);
     // Warm sunlit arched windows
     for (let i = 0; i < 5; i++) {
       ctx.fillStyle = '#E8AE38';
-      ctx.fillRect(catX + 20 + i * 40, h * 0.62, 16, 28);
-      ctx.beginPath(); ctx.arc(catX + 28 + i * 40, h * 0.62, 8, Math.PI, 0); ctx.fill();
+      ctx.fillRect(catX + 16 + i * 37, h * 0.62, 15, 28);
+      ctx.beginPath(); ctx.arc(catX + 23.5 + i * 37, h * 0.62, 7.5, Math.PI, 0); ctx.fill();
     }
-    drawOnionDome(catX + 112, h * 0.36, 33, 40);
-    drawOnionDome(catX + 40, h * 0.45, 22, 27);
-    drawOnionDome(catX + 184, h * 0.45, 22, 27);
+    drawOnionDome(catX + 102, h * 0.36, 31, 39);
+    drawOnionDome(catX + 36, h * 0.45, 20, 26);
+    drawOnionDome(catX + 168, h * 0.45, 20, 26);
 
     // Bold, Clean, 300px-Legible Diplomatic Gold & Navy IMF Emblem (100% Perfect Circle!)
-    const mx = w * 0.745, my = h * 0.45, mr = 84;
+    const mx = w * 0.74, my = h * 0.48, mr = 86;
     ctx.save();
     ctx.shadowColor = 'rgba(16,38,68,0.28)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
     ctx.beginPath(); ctx.arc(mx, my, mr + 6, 0, Math.PI * 2);

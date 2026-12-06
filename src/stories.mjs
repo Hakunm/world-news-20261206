@@ -40,7 +40,7 @@ export const STORIES = [
     beat: 'MIDDLE EAST · WAR & POLITICS',
     accent: '#B42820',
     certainty: 'CONFIRMED',
-    headline: 'Israeli strike kills Hamas military chief as coalition deadline hits',
+    headline: 'Israeli strike kills Hamas military chief on coalition deadline',
     deck: 'Pre-dawn Gaza City airstrike kills al-Qassam wing head Nafiz Sobaih & 3 senior figures. In Israel, six MKs join Gadi Eisenkot’s Yashar party before his midnight coalition deadline.',
     why: 'Escalates Gaza fighting on the exact day Israel’s opposition tries to unseat Netanyahu.',
     source: 'Sun 6 Dec · AP · IDF · Hamas · Xinhua',
