@@ -1,6 +1,6 @@
-// Renders the 1024x1024 editorial edition via local headless Chrome into entry.png
-// and produces a 300x300 legibility preview outside the repo for visual inspection.
-import { writeFileSync, statSync, mkdirSync } from 'node:fs';
+// Renders the 1024x1024 museum-grade illustrated broadsheet via local headless Chrome into entry.png
+// and writes full-resolution + 300x300 thumbnail audit previews outside the repo.
+import { writeFileSync, readFileSync, statSync, mkdirSync, copyFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEditionHtml } from '../src/buildHtml.mjs';
@@ -15,6 +15,7 @@ const previewDir = resolve(repoRoot, '..', 'previews');
 mkdirSync(previewDir, { recursive: true });
 const out300 = resolve(previewDir, 'preview-300px.png');
 const outHtml = resolve(previewDir, 'edition.html');
+const auditDir = process.env.AUDIT_OUT_DIR || '';
 
 const html = buildEditionHtml();
 writeFileSync(outHtml, html, 'utf8');
@@ -26,7 +27,7 @@ const browser = await chromium.launch({
 });
 
 try {
-  // 1. Render exact 1024x1024 crisp PNG
+  // 1. Render exact 1024x1024 PNG (or high-quality JPEG if lossless PNG exceeds 1 MiB)
   const page = await browser.newPage({
     viewport: { width: 1024, height: 1024 },
     deviceScaleFactor: 1,
@@ -34,20 +35,26 @@ try {
   await page.setContent(html, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
 
-  // Measure overflow/clipping of every text element
   const audit = await page.evaluate(() => {
+    const renderedCount = window.__artRendered || 0;
     const sheet = document.querySelector('.sheet');
     const sheetRect = sheet.getBoundingClientRect();
     const clips = [];
-    for (const el of document.querySelectorAll('.headline, .deck, .ticker, .card, .gulf-card')) {
+    for (const el of document.querySelectorAll('.headline, .deck, .wire, .card, .meta')) {
       const r = el.getBoundingClientRect();
       if (r.bottom > sheetRect.bottom + 0.5 || r.right > sheetRect.right + 0.5) {
-        clips.push({ cls: el.className, bottom: Math.round(r.bottom), right: Math.round(r.right) });
+        clips.push({
+          kind: 'bounds',
+          cls: el.className,
+          bottom: Math.round(r.bottom),
+          right: Math.round(r.right),
+        });
       }
       if (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2) {
         clips.push({
+          kind: 'overflow',
           cls: el.className,
-          text: el.textContent.trim().slice(0, 48),
+          text: el.textContent.trim().slice(0, 56),
           sw: el.scrollWidth,
           cw: el.clientWidth,
           sh: el.scrollHeight,
@@ -55,28 +62,57 @@ try {
         });
       }
     }
-    const footer = document.querySelector('.ticker').getBoundingClientRect();
-    return { clips, footerBottom: Math.round(footer.bottom), sheetHeight: Math.round(sheetRect.height) };
+    const wireRect = document.querySelector('.wire').getBoundingClientRect();
+    return {
+      renderedCount,
+      clips,
+      wireBottom: Math.round(wireRect.bottom),
+      sheetHeight: Math.round(sheetRect.height),
+    };
   });
 
   await page.screenshot({ path: outPng, type: 'png', clip: { x: 0, y: 0, width: 1024, height: 1024 } });
-  const pngSize = statSync(outPng).size;
+  let finalBytes = statSync(outPng).size;
+  let mime = 'image/png';
 
-  // If PNG exceeds 1 MiB, also test high-quality JPEG (remember RULES: PNG or JPEG named entry.png)
-  console.log('PNG bytes:', pngSize, '(limit 1048576)', pngSize <= 1048576 ? 'OK' : 'OVER');
+  // RULES.txt allows PNG or JPEG named entry.png up to 1,048,576 bytes (1 MiB)
+  if (finalBytes > 1_048_576) {
+    console.log(`Lossless PNG is ${finalBytes} bytes (> 1 MiB); encoding high-quality JPEG (q=94) as entry.png...`);
+    await page.screenshot({
+      path: outPng,
+      type: 'jpeg',
+      quality: 94,
+      clip: { x: 0, y: 0, width: 1024, height: 1024 },
+    });
+    finalBytes = statSync(outPng).size;
+    mime = 'image/jpeg';
+  }
+
+  console.log('Format:', mime, '| Bytes:', finalBytes, '(limit 1048576)', finalBytes <= 1_048_576 ? 'OK' : 'OVER');
   console.log('Layout audit:', JSON.stringify(audit));
 
-  // 2. Render simulated 300x300 thumbnail using the exact entry.png bytes
-  const b64 = (await import('node:fs')).readFileSync(outPng).toString('base64');
+  // 2. Render simulated 300x300 thumbnail using exact entry.png bytes
+  const b64 = readFileSync(outPng).toString('base64');
   const thumbPage = await browser.newPage({
     viewport: { width: 300, height: 300 },
     deviceScaleFactor: 1,
   });
   await thumbPage.setContent(
-    `<!DOCTYPE html><html><body style="margin:0;overflow:hidden"><img src="data:image/png;base64,${b64}" width="300" height="300" style="display:block;image-rendering:auto"/></body></html>`,
+    `<!DOCTYPE html><html><body style="margin:0;overflow:hidden"><img src="data:${mime};base64,${b64}" width="300" height="300" style="display:block;image-rendering:auto"/></body></html>`,
     { waitUntil: 'load' }
   );
   await thumbPage.screenshot({ path: out300, type: 'png' });
+
+  // Also save full PNG + 300px thumbnail to auditDir if requested
+  if (auditDir) {
+    mkdirSync(auditDir, { recursive: true });
+    const fullAuditPng = resolve(auditDir, 'v3-full.png');
+    await page.screenshot({ path: fullAuditPng, type: 'png', clip: { x: 0, y: 0, width: 1024, height: 1024 } });
+    copyFileSync(out300, resolve(auditDir, 'v3-300px.png'));
+    console.log('Saved audit full  ->', fullAuditPng);
+    console.log('Saved audit 300px ->', resolve(auditDir, 'v3-300px.png'));
+  }
+
   console.log('Saved 1024px ->', outPng);
   console.log('Saved 300px  ->', out300);
 } finally {

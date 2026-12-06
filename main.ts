@@ -1,6 +1,6 @@
-// World in One Day — Sunday, 6 December 2026
+// World in One Day — Sunday, 6 December 2026 (Edition v3)
 // Node 22 standard-library-only entrypoint for make.fun news-image-20261206.
-// Copies the deterministically rendered editorial broadsheet (entry.png) to /output/entry.png
+// Copies the deterministically rendered archival editorial broadsheet (entry.png) to /output/entry.png
 // and verifies image format, dimensions (<= 1024x1024), and byte cap (<= 1 MiB).
 
 import { createHash } from 'node:crypto';

@@ -1,7 +1,6 @@
-// Builds the unified 1024x1024 archival broadsheet edition HTML document.
+// Builds the unified 1024x1024 collector's archival editorial broadsheet HTML for Sunday, 6 December 2026.
 import { EDITION, STORIES } from './stories.mjs';
-import { renderWorldMapSvg } from './worldMap.mjs';
-import { renderIllustration } from './illustrations.mjs';
+import { getCanvasArtScript } from './canvasArt.mjs';
 
 function esc(s) {
   return String(s)
@@ -11,20 +10,16 @@ function esc(s) {
     .replaceAll('"', '&quot;');
 }
 
-function pinBadge(story) {
-  return `<span class="pin" style="background:${story.accent}">${story.id}</span>`;
-}
-
-function storyCard(story, extraClass = '') {
+function storyCard(story, { cls, canvasW, canvasH, cssH }) {
   return `
-    <article class="card ${extraClass}">
+    <article class="card ${cls}">
       <div class="meta">
-        ${pinBadge(story)}
+        <span class="accent-bar" style="background:${story.accent}"></span>
         <span class="region" style="color:${story.accent}">${esc(story.region)}</span>
         <span class="beat">${esc(story.beat)}</span>
       </div>
-      <div class="art-frame">
-        ${renderIllustration(story.slot)}
+      <div class="art-frame" style="height:${cssH}px">
+        <canvas data-art="${story.slot}" width="${canvasW}" height="${canvasH}"></canvas>
       </div>
       <h2 class="headline">${esc(story.headline)}</h2>
       <p class="deck">${esc(story.deck)}</p>
@@ -32,18 +27,17 @@ function storyCard(story, extraClass = '') {
 }
 
 export function buildEditionHtml() {
-  const lead = STORIES.find((s) => s.slot === 'lead');
+  const hero = STORIES.find((s) => s.slot === 'hero');
   const gulf = STORIES.find((s) => s.slot === 'gulf');
-  const mid = STORIES.filter((s) => s.slot.startsWith('mid'));
-  const bot = STORIES.filter((s) => s.slot.startsWith('bot'));
-  const mapSvg = renderWorldMapSvg(STORIES);
+  const mid = ['ukraine', 'boj', 'congo'].map((slot) => STORIES.find((s) => s.slot === slot));
+  const bot = ['americas', 'bondi', 'sport'].map((slot) => STORIES.find((s) => s.slot === slot));
 
-  const tickerHtml = EDITION.tickerItems
+  const wireHtml = EDITION.wireItems
     .map(
       (item) =>
-        `<span class="ticker-item"><strong class="ticker-region">${esc(item.region)}:</strong> ${esc(item.text)}</span>`
+        `<span class="wire-item"><strong class="wire-tag">${esc(item.tag)}:</strong> ${esc(item.text)}</span>`
     )
-    .join('<span class="ticker-sep">•</span>');
+    .join('<span class="wire-dot">•</span>');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -56,8 +50,8 @@ export function buildEditionHtml() {
     width: 1024px;
     height: 1024px;
     overflow: hidden;
-    background: #F6F1E6;
-    color: #151921;
+    background: #F4EEE0;
+    color: #141922;
     -webkit-font-smoothing: antialiased;
     text-rendering: geometricPrecision;
   }
@@ -66,31 +60,31 @@ export function buildEditionHtml() {
     position: relative;
     width: 1024px;
     height: 1024px;
-    padding: 12px 16px 10px 16px;
+    padding: 10px 14px 10px 14px;
     display: flex;
     flex-direction: column;
     background:
-      radial-gradient(circle at 20% 10%, rgba(255,252,244,0.7), transparent 55%),
-      linear-gradient(180deg, #F7F2E7 0%, #F2ECDE 100%);
+      radial-gradient(ellipse at 18% 8%, rgba(255,253,246,0.78), transparent 56%),
+      linear-gradient(180deg, #F6F0E3 0%, #EFE8D8 100%);
   }
 
-  /* Subtle archival print texture overlay */
-  .grain {
+  /* Subtle woven rag-paper fiber patina (clean lossless PNG compression) */
+  .paper-weave {
     pointer-events: none;
     position: absolute;
     inset: 0;
-    opacity: 0.045;
+    opacity: 0.038;
     background-image:
-      repeating-linear-gradient(0deg, rgba(20,25,33,0.22) 0px, rgba(20,25,33,0.22) 1px, transparent 1px, transparent 3px),
-      repeating-linear-gradient(90deg, rgba(20,25,33,0.12) 0px, rgba(20,25,33,0.12) 1px, transparent 1px, transparent 4px);
-    z-index: 50;
+      repeating-linear-gradient(0deg, rgba(24,20,16,0.28) 0px, rgba(24,20,16,0.28) 1px, transparent 1px, transparent 4px),
+      repeating-linear-gradient(90deg, rgba(24,20,16,0.16) 0px, rgba(24,20,16,0.16) 1px, transparent 1px, transparent 5px);
+    z-index: 40;
   }
 
   /* MASTHEAD */
   .masthead {
-    border-top: 4px solid #151921;
-    border-bottom: 2px solid #151921;
-    padding: 5px 0 6px 0;
+    border-top: 4px solid #131822;
+    border-bottom: 2px solid #131822;
+    padding: 4px 0 6px 0;
     margin-bottom: 8px;
   }
   .mast-top {
@@ -101,19 +95,19 @@ export function buildEditionHtml() {
   }
   .mast-kicker {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 11px;
+    font-size: 11.4px;
     font-weight: 700;
-    letter-spacing: 1.1px;
-    color: #4A5260;
+    letter-spacing: 1.15px;
+    color: #363E4D;
     text-transform: uppercase;
   }
   .mast-title {
-    font-family: Georgia, "Bookman Old Style", "Times New Roman", serif;
-    font-size: 36px;
+    font-family: "Sitka Banner", Georgia, "Bookman Old Style", serif;
+    font-size: 38px;
     font-weight: 700;
-    letter-spacing: 1.8px;
-    line-height: 1;
-    color: #131822;
+    letter-spacing: 2.1px;
+    line-height: 0.98;
+    color: #111620;
     text-align: center;
   }
   .date-strip {
@@ -121,262 +115,208 @@ export function buildEditionHtml() {
     align-items: center;
     justify-content: center;
     gap: 14px;
-    background: #B82E25;
-    color: #FAF6ED;
-    padding: 5px 12px;
+    background: linear-gradient(90deg, #9C2019 0%, #BA2920 50%, #9C2019 100%);
+    color: #FCF8EE;
+    padding: 5px 14px;
     border-radius: 2px;
+    box-shadow: inset 0 1px 0 rgba(255,244,224,0.22);
   }
   .date-text {
     font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif;
-    font-size: 25px;
+    font-size: 25.5px;
     font-weight: 700;
-    letter-spacing: 2.8px;
+    letter-spacing: 2.6px;
     line-height: 1.02;
   }
   .date-sub {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 11px;
+    font-size: 10.6px;
     font-weight: 600;
-    letter-spacing: 1.1px;
-    opacity: 0.9;
-    border-left: 1.5px solid rgba(250,246,237,0.45);
+    letter-spacing: 1.05px;
+    color: #F6E9D5;
+    border-left: 1.5px solid rgba(252,248,238,0.45);
     padding-left: 12px;
     text-transform: uppercase;
   }
 
-  /* UPPER TIER: LEAD + RIGHT STACK (MAP + GULF) */
+  /* UPPER HERO TIER: ASYMMETRIC TWO-COLUMN CENTERPIECE */
   .upper-grid {
     display: grid;
-    grid-template-columns: 560px 1fr;
+    grid-template-columns: 588px 1fr;
     gap: 14px;
-    padding-bottom: 8px;
-    border-bottom: 1.5px solid #2A313E;
+    padding-bottom: 9px;
+    border-bottom: 1.5px solid #262E3B;
     margin-bottom: 8px;
   }
-  .lead-col {
-    border-right: 1px solid #C8BFA9;
+  .upper-grid .card:first-child {
+    border-right: 1px solid #C5B9A0;
     padding-right: 14px;
   }
-  .right-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
 
-  .map-box {
-    border: 1px solid #8F8774;
-    background: #D6E3EB;
-    line-height: 0;
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .map-box svg {
-    display: block;
-    width: 100%;
-    height: 162px;
-  }
-
-  /* GULF HORIZONTAL CARD */
-  .gulf-card {
-    display: grid;
-    grid-template-columns: 146px 1fr;
-    gap: 10px;
-    align-items: start;
-    padding-top: 2px;
-  }
-  .gulf-art {
-    border: 1px solid #252C38;
-    border-radius: 2px;
-    overflow: hidden;
-    line-height: 0;
-  }
-  .gulf-art svg { display: block; width: 146px; height: 136px; }
-  .gulf-body {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  /* MIDDLE TIER: 3 COLUMNS */
+  /* MIDDLE & BOTTOM TIERS: 3 BALANCED EDITORIAL COLUMNS */
   .mid-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    gap: 13px;
     padding-bottom: 9px;
-    border-bottom: 1.5px solid #2A313E;
+    border-bottom: 1.5px solid #262E3B;
     margin-bottom: 8px;
   }
-
-  /* BOTTOM TIER: 3 COLUMNS */
   .bot-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    gap: 13px;
     flex: 1;
   }
-
   .mid-grid .card:not(:last-child),
   .bot-grid .card:not(:last-child) {
-    border-right: 1px solid #C8BFA9;
-    padding-right: 13px;
+    border-right: 1px solid #C5B9A0;
+    padding-right: 12px;
   }
 
-  /* SHARED CARD TYPOGRAPHY */
+  /* CARD STRUCTURE & TYPOGRAPHY */
   .card {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
   }
   .meta {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     line-height: 1;
+    height: 14px;
   }
-  .pin {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 17px;
-    height: 17px;
-    border-radius: 50%;
-    color: #FAF6ED;
-    font-family: "Bahnschrift", Arial, sans-serif;
-    font-size: 11px;
-    font-weight: 700;
+  .accent-bar {
+    width: 7px;
+    height: 11px;
+    border-radius: 1px;
     flex-shrink: 0;
   }
   .region {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 11.5px;
+    font-size: 11.8px;
     font-weight: 700;
     letter-spacing: 0.7px;
     text-transform: uppercase;
+    white-space: nowrap;
   }
   .beat {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10px;
+    font-size: 9.8px;
     font-weight: 600;
-    color: #5E6570;
-    letter-spacing: 0.5px;
+    color: #59616E;
+    letter-spacing: 0.45px;
     text-transform: uppercase;
     margin-left: auto;
+    white-space: nowrap;
   }
 
   .art-frame {
-    border: 1px solid #252C38;
+    width: 100%;
+    border: 1.25px solid #1E2530;
     border-radius: 2px;
     overflow: hidden;
-    line-height: 0;
-    background: #1B2432;
+    background: #0E1522;
+    box-shadow: 0 1px 2px rgba(14,18,26,0.16);
   }
-  .art-frame svg {
+  .art-frame canvas {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
   }
 
-  .lead-card .headline {
-    font-family: Georgia, "Bookman Old Style", serif;
-    font-size: 23.5px;
+  .hero-card .headline {
+    font-family: "Sitka Display", Georgia, serif;
+    font-size: 24.5px;
     font-weight: 700;
-    line-height: 1.14;
+    line-height: 1.12;
     letter-spacing: -0.25px;
-    color: #12161E;
-    margin-top: 3px;
-  }
-  .lead-card .deck {
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 13.6px;
-    line-height: 1.3;
-    color: #262C36;
-  }
-
-  .gulf-body .headline {
-    font-family: Georgia, "Bookman Old Style", serif;
-    font-size: 16.8px;
-    font-weight: 700;
-    line-height: 1.13;
-    color: #12161E;
-  }
-  .gulf-body .deck {
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 12.2px;
-    line-height: 1.25;
-    color: #262C36;
-  }
-
-  .mid-card .headline {
-    font-family: Georgia, "Bookman Old Style", serif;
-    font-size: 18.8px;
-    font-weight: 700;
-    line-height: 1.14;
-    color: #12161E;
+    color: #11151D;
     margin-top: 2px;
   }
-  .mid-card .deck {
+  .hero-card .deck {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13.7px;
+    line-height: 1.28;
+    color: #262D38;
+  }
+
+  .gulf-card .headline {
+    font-family: "Sitka Display", Georgia, serif;
+    font-size: 21.6px;
+    font-weight: 700;
+    line-height: 1.13;
+    letter-spacing: -0.15px;
+    color: #11151D;
+    margin-top: 2px;
+  }
+  .gulf-card .deck {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13.4px;
+    line-height: 1.28;
+    color: #262D38;
+  }
+
+  .std-card .headline {
+    font-family: "Sitka Display", Georgia, serif;
+    font-size: 19.2px;
+    font-weight: 700;
+    line-height: 1.13;
+    letter-spacing: -0.2px;
+    color: #11151D;
+    margin-top: 2px;
+  }
+  .std-card .deck {
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 13px;
     line-height: 1.28;
-    color: #262C36;
+    color: #262D38;
   }
 
-  .bot-card .headline {
-    font-family: Georgia, "Bookman Old Style", serif;
-    font-size: 18.2px;
-    font-weight: 700;
-    line-height: 1.14;
-    color: #12161E;
-    margin-top: 2px;
-  }
-  .bot-card .deck {
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 12.8px;
-    line-height: 1.28;
-    color: #262C36;
-  }
-
-  /* BOTTOM GLOBAL WIRE STRIP */
-  .ticker {
+  /* GLOBAL WIRE STRIP */
+  .wire {
     margin-top: 6px;
-    background: #151D2A;
-    color: #F4EFE3;
-    padding: 8px 11px;
+    background: #131B28;
+    color: #F4EFE2;
+    padding: 7px 11px;
     border-radius: 2px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 6px;
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 11.4px;
+    font-size: 11.6px;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
   }
-  .ticker-prefix {
+  .wire-prefix {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 11.5px;
+    font-size: 11.4px;
     font-weight: 700;
     letter-spacing: 0.9px;
-    background: #C58320;
-    color: #131822;
-    padding: 2px 6px;
+    background: #D4922A;
+    color: #111620;
+    padding: 2px 7px;
     border-radius: 1.5px;
     flex-shrink: 0;
   }
-  .ticker-region {
-    color: #F2C96B;
+  .wire-tag {
+    color: #F5CF74;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
     letter-spacing: 0.4px;
   }
-  .ticker-sep {
-    color: #8290A3;
+  .wire-dot {
+    color: #7D8C9E;
     margin: 0 2px;
   }
 </style>
 </head>
 <body>
   <main class="sheet">
-    <div class="grain"></div>
+    <div class="paper-weave"></div>
 
     <header class="masthead">
       <div class="mast-top">
@@ -386,43 +326,33 @@ export function buildEditionHtml() {
       </div>
       <div class="date-strip">
         <span class="date-text">${esc(EDITION.dateBanner)}</span>
-        <span class="date-sub">Geopolitics · Economy · AI · Health · Sport · Earth</span>
+        <span class="date-sub">${esc(EDITION.dateSub)}</span>
       </div>
     </header>
 
     <section class="upper-grid">
-      <div class="lead-col">
-        ${storyCard(lead, 'lead-card')}
-      </div>
-      <div class="right-stack">
-        <div class="map-box">${mapSvg}</div>
-        <article class="gulf-card">
-          <div class="gulf-art">${renderIllustration(gulf.slot)}</div>
-          <div class="gulf-body">
-            <div class="meta">
-              ${pinBadge(gulf)}
-              <span class="region" style="color:${gulf.accent}">${esc(gulf.region)}</span>
-            </div>
-            <h2 class="headline">${esc(gulf.headline)}</h2>
-            <p class="deck">${esc(gulf.deck)}</p>
-          </div>
-        </article>
-      </div>
+      ${storyCard(hero, { cls: 'hero-card', canvasW: 1148, canvasH: 432, cssH: 216 })}
+      ${storyCard(gulf, { cls: 'gulf-card', canvasW: 788, canvasH: 432, cssH: 216 })}
     </section>
 
     <section class="mid-grid">
-      ${mid.map((s) => storyCard(s, 'mid-card')).join('')}
+      ${mid.map((s) => storyCard(s, { cls: 'std-card', canvasW: 636, canvasH: 304, cssH: 152 })).join('')}
     </section>
 
     <section class="bot-grid">
-      ${bot.map((s) => storyCard(s, 'bot-card')).join('')}
+      ${bot.map((s) => storyCard(s, { cls: 'std-card', canvasW: 636, canvasH: 304, cssH: 152 })).join('')}
     </section>
 
-    <footer class="ticker">
-      <span class="ticker-prefix">${esc(EDITION.tickerPrefix)}</span>
-      ${tickerHtml}
+    <footer class="wire">
+      <span class="wire-prefix">${esc(EDITION.wirePrefix)}</span>
+      ${wireHtml}
     </footer>
   </main>
+
+  <script>${getCanvasArtScript()}</script>
+  <script>
+    window.__artRendered = window.renderAllEditorialArt();
+  </script>
 </body>
 </html>`;
 }
