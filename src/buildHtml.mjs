@@ -1,5 +1,6 @@
-// Builds the unified 1024x1024 luminous daylight Global Dispatch Atlas & Illustrated Broadsheet (Edition v4).
-import { EDITION, STORIES } from './stories.mjs';
+// Builds the unified 1024x1024 V5 Global Dispatch Atlas + 12 Illustrated Scenes + 15-Item Sourced Ledger
+// covering 27 dated, explicitly sourced dispatches (35+ distinct news facts) across 6 continents & 13 regions.
+import { EDITION, STORIES, LEDGER_COLUMNS } from './stories.mjs';
 import { getCanvasArtScript } from './canvasArt.mjs';
 
 function esc(s) {
@@ -14,13 +15,13 @@ function pinBadge(num, color) {
   return `<span class="pin" style="background:${color}">${esc(num)}</span>`;
 }
 
-function storyCard(story, { cls, canvasW, canvasH, cssH, compactMeta = false }) {
+function storyCard(story, { cls, canvasW, canvasH, cssH, showBeat = false }) {
   return `
     <article class="card ${cls}">
       <div class="meta">
         ${pinBadge(story.id, story.accent)}
         <span class="region" style="color:${story.accent}">${esc(story.region)}</span>
-        ${compactMeta ? '' : `<span class="beat">${esc(story.beat)}</span>`}
+        ${showBeat ? `<span class="beat">${esc(story.beat)}</span>` : ''}
       </div>
       <div class="art-frame" style="height:${cssH}px">
         <canvas data-art="${story.slot}" width="${canvasW}" height="${canvasH}"></canvas>
@@ -32,34 +33,50 @@ function storyCard(story, { cls, canvasW, canvasH, cssH, compactMeta = false }) 
 
 export function buildEditionHtml() {
   const hero = STORIES.find((s) => s.slot === 'hero');
-  const mid = ['gulf', 'ukraine', 'boj'].map((slot) => STORIES.find((s) => s.slot === slot));
-  const bot = ['congo', 'americas', 'bondi', 'sport'].map((slot) => STORIES.find((s) => s.slot === slot));
+  const gulf = STORIES.find((s) => s.slot === 'gulf');
+  const mid = STORIES.filter((s) => s.tier === 'mid');
+  const bot = STORIES.filter((s) => s.tier === 'bot');
 
-  // Collect all 14 global map pins for the Robinson-style Dispatch Atlas
+  // Collect all 12 primary numbered pins + 15 regional dots for the Robinson Dispatch Atlas
   const allPins = [];
   for (const s of STORIES) {
     for (const p of s.mapPins) allPins.push(p);
   }
-  for (const d of EDITION.mapDispatches) {
-    allPins.push({ num: d.num, lon: d.lon, lat: d.lat, color: d.color });
-  }
-  for (const w of EDITION.wireItems) {
-    allPins.push({ num: w.num, lon: w.lon, lat: w.lat, color: w.color });
+  for (const col of LEDGER_COLUMNS) {
+    for (const item of col.items) {
+      allPins.push({ dot: true, lon: item.lon, lat: item.lat, color: col.color });
+    }
   }
 
-  const mapDispatchHtml = EDITION.mapDispatches
-    .map(
-      (d) =>
-        `<div class="atlas-brief">${pinBadge(d.num, d.color)}<span class="atlas-text"><strong style="color:${d.color}">${esc(d.tag)}:</strong> ${esc(d.text)}</span></div>`
-    )
-    .join('');
+  const canvasDims = {
+    ukraine: [636, 300],
+    boj: [636, 300],
+    seoul: [520, 250],
+    congo: [520, 250],
+    transnet: [520, 250],
+    americas: [520, 250],
+    weather: [520, 250],
+    bondi: [520, 250],
+    ai: [520, 250],
+    sport: [520, 250],
+  };
 
-  const wireHtml = EDITION.wireItems
-    .map(
-      (item) =>
-        `<span class="wire-item"><span class="wire-pin" style="background:${item.color}">${esc(item.num)}</span><strong class="wire-tag">${esc(item.tag)}:</strong> ${esc(item.text)}</span>`
-    )
-    .join('<span class="wire-dot">•</span>');
+  const ledgerHtml = LEDGER_COLUMNS.map(
+    (col) => `
+      <div class="ledger-col">
+        <div class="ledger-head" style="border-color:${col.color};color:${col.color}">${esc(col.title)}</div>
+        <div class="ledger-list">
+          ${col.items
+            .map(
+              (item) => `
+            <div class="ledger-item">
+              <strong class="ledger-loc">${esc(item.region)}:</strong> ${esc(item.text)} <span class="ledger-src">(${esc(item.source)})</span>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>`
+  ).join('');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -82,33 +99,31 @@ export function buildEditionHtml() {
     position: relative;
     width: 1024px;
     height: 1024px;
-    padding: 10px 14px 10px 14px;
+    padding: 8px 12px 8px 12px;
     display: flex;
     flex-direction: column;
-    background:
-      radial-gradient(ellipse at 22% 10%, rgba(255,253,248,0.85), transparent 58%),
-      linear-gradient(180deg, #F8F3E8 0%, #F1EBDC 100%);
+    background: linear-gradient(180deg, #F8F3E8 0%, #F1EBDC 100%);
   }
 
   /* MASTHEAD */
   .masthead {
     border-top: 4px solid #131822;
     border-bottom: 2px solid #131822;
-    padding: 4px 0 5px 0;
-    margin-bottom: 8px;
+    padding: 3px 0 4px 0;
+    margin-bottom: 6px;
   }
   .mast-top {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: baseline;
-    gap: 10px;
-    margin-bottom: 4px;
+    gap: 8px;
+    margin-bottom: 3px;
   }
   .mast-kicker {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10.8px;
+    font-size: 10.4px;
     font-weight: 700;
-    letter-spacing: 0.9px;
+    letter-spacing: 0.75px;
     color: #363E4D;
     text-transform: uppercase;
     white-space: nowrap;
@@ -118,10 +133,10 @@ export function buildEditionHtml() {
   }
   .mast-title {
     font-family: "Sitka Banner", Georgia, "Bookman Old Style", serif;
-    font-size: 37px;
+    font-size: 33px;
     font-weight: 700;
-    letter-spacing: 2px;
-    line-height: 0.98;
+    letter-spacing: 1.8px;
+    line-height: 0.96;
     color: #111620;
     text-align: center;
   }
@@ -129,151 +144,128 @@ export function buildEditionHtml() {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
+    gap: 12px;
     background: linear-gradient(90deg, #9C2019 0%, #BC2A20 50%, #9C2019 100%);
     color: #FCF8EE;
-    padding: 5px 14px;
+    padding: 4px 12px;
     border-radius: 2px;
   }
   .date-text {
     font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif;
-    font-size: 25.5px;
+    font-size: 23px;
     font-weight: 700;
-    letter-spacing: 2.6px;
+    letter-spacing: 2.2px;
     line-height: 1.02;
   }
   .date-sub {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10.4px;
+    font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.95px;
-    color: #F7ECDA;
+    letter-spacing: 0.7px;
+    color: #F8EDDB;
     border-left: 1.5px solid rgba(252,248,238,0.45);
-    padding-left: 12px;
+    padding-left: 10px;
     text-transform: uppercase;
   }
 
-  /* UPPER TIER: GLOBAL DISPATCH ATLAS (LEFT) + LEAD STORY #1 (RIGHT) */
+  /* ROW 1: ATLAS + HERO #1 + CO-LEAD #2 */
   .upper-grid {
     display: grid;
-    grid-template-columns: 506px 1fr;
-    gap: 13px;
-    padding-bottom: 8px;
+    grid-template-columns: 328px 362px 1fr;
+    gap: 10px;
+    padding-bottom: 6px;
     border-bottom: 1.5px solid #262E3B;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
-  .atlas-col {
+  .upper-grid > *:not(:last-child) {
     border-right: 1px solid #C5B9A0;
-    padding-right: 13px;
+    padding-right: 10px;
+  }
+  .atlas-box {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
   }
   .atlas-frame {
     width: 100%;
-    height: 222px;
-    border: 1.25px solid #2A3C4E;
+    height: 170px;
+    border: 1.2px solid #243648;
     border-radius: 2px;
     overflow: hidden;
     background: #C4DFEE;
-    box-shadow: 0 1px 2px rgba(14,22,34,0.14);
   }
   .atlas-frame canvas {
     display: block;
     width: 100%;
     height: 100%;
   }
-  .atlas-briefs {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding-top: 2px;
-  }
-  .atlas-brief {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+  .atlas-cap {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 11.4px;
-    line-height: 1.2;
-    color: #202630;
-    white-space: nowrap;
-    overflow: hidden;
+    font-size: 10.6px;
+    line-height: 1.24;
+    color: #2A313D;
   }
-  .atlas-brief .pin {
-    width: 15px;
-    height: 15px;
-    font-size: 9.8px;
+  .atlas-cap strong {
+    color: #131B28;
+    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+    letter-spacing: 0.3px;
   }
 
-  /* MIDDLE TIER: 3 LARGE EDITORIAL PLATES (#2 GULF, #3 KYIV, #4 TOKYO) */
-  .mid-grid {
+  /* ROW 2 & ROW 3: 5 BALANCED ILLUSTRATED PLATES EACH */
+  .five-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    padding-bottom: 8px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 9px;
+    padding-bottom: 6px;
     border-bottom: 1.5px solid #262E3B;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
-
-  /* BOTTOM TIER: 4 CRISP CONTINENTAL PLATES (#5 AFRICA, #6 AMERICAS, #7 OCEANIA, #8 SPORT) */
-  .bot-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 11px;
-    flex: 1;
-  }
-
-  .mid-grid .card:not(:last-child) {
+  .five-grid .card:not(:last-child) {
     border-right: 1px solid #C5B9A0;
-    padding-right: 11px;
-  }
-  .bot-grid .card:not(:last-child) {
-    border-right: 1px solid #C5B9A0;
-    padding-right: 10px;
+    padding-right: 8px;
   }
 
-  /* SHARED CARD STYLING */
+  /* CARD SHARED */
   .card {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
   }
   .meta {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     line-height: 1;
-    height: 16px;
+    height: 15px;
   }
   .pin {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     border-radius: 50%;
     color: #FCF8EE;
     font-family: "Bahnschrift", Arial, sans-serif;
-    font-size: 10.5px;
+    font-size: 9.6px;
     font-weight: 700;
     flex-shrink: 0;
   }
   .region {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 11.4px;
+    font-size: 10.6px;
     font-weight: 700;
-    letter-spacing: 0.65px;
+    letter-spacing: 0.45px;
     text-transform: uppercase;
     white-space: nowrap;
   }
   .beat {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 9.5px;
+    font-size: 8.8px;
     font-weight: 600;
     color: #59616E;
-    letter-spacing: 0.45px;
+    letter-spacing: 0.35px;
     text-transform: uppercase;
     margin-left: auto;
     white-space: nowrap;
@@ -281,11 +273,10 @@ export function buildEditionHtml() {
 
   .art-frame {
     width: 100%;
-    border: 1.2px solid #242C38;
+    border: 1.15px solid #242C38;
     border-radius: 2px;
     overflow: hidden;
     background: #DCE8F0;
-    box-shadow: 0 1px 2px rgba(14,18,26,0.14);
   }
   .art-frame canvas {
     display: block;
@@ -295,106 +286,119 @@ export function buildEditionHtml() {
 
   .hero-card .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 22.6px;
+    font-size: 17.5px;
     font-weight: 700;
-    line-height: 1.12;
+    line-height: 1.1;
     letter-spacing: -0.2px;
     color: #11151D;
-    margin-top: 2px;
+    margin-top: 1px;
   }
   .hero-card .deck {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 12.9px;
-    line-height: 1.27;
-    color: #262D38;
+    font-size: 11.1px;
+    line-height: 1.24;
+    color: #242B36;
   }
 
-  .mid-card .headline {
+  .gulf-card .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 19px;
+    font-size: 16.6px;
     font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -0.18px;
-    color: #11151D;
-    margin-top: 2px;
-  }
-  .mid-card .deck {
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 12.5px;
-    line-height: 1.26;
-    color: #262D38;
-  }
-
-  .bot-card .headline {
-    font-family: "Sitka Display", Georgia, serif;
-    font-size: 17.5px;
-    font-weight: 700;
-    line-height: 1.12;
+    line-height: 1.1;
     letter-spacing: -0.2px;
     color: #11151D;
-    margin-top: 2px;
+    margin-top: 1px;
   }
-  .bot-card .deck {
+  .gulf-card .deck {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 11.8px;
-    line-height: 1.25;
-    color: #262D38;
+    font-size: 10.9px;
+    line-height: 1.24;
+    color: #242B36;
   }
 
-  /* GLOBAL WIRE STRIP */
-  .wire {
-    margin-top: 6px;
+  .mini-card .headline {
+    font-family: "Sitka Display", Georgia, serif;
+    font-size: 14.3px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.2px;
+    color: #11151D;
+    margin-top: 1px;
+  }
+  .mini-card .deck {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 10.4px;
+    line-height: 1.22;
+    color: #242B36;
+  }
+
+  /* ROW 4: SOURCED GLOBAL DISPATCH LEDGER (15 ADDITIONAL VERIFIED DEC 6 STORIES) */
+  .ledger-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+  }
+  .ledger-banner {
     background: #141D2B;
-    color: #F4EFE2;
-    padding: 7px 10px;
+    color: #FAF4E6;
+    padding: 3px 9px;
     border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 5px;
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 11px;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .wire-prefix {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 11.2px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.85px;
-    background: #D8962C;
-    color: #111620;
-    padding: 2px 7px;
-    border-radius: 1.5px;
-    flex-shrink: 0;
+    text-transform: uppercase;
   }
-  .wire-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+  .ledger-banner-note {
+    color: #F4CE74;
+    font-size: 10px;
+    letter-spacing: 0.6px;
   }
-  .wire-pin {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    color: #FCF8EE;
-    font-family: "Bahnschrift", Arial, sans-serif;
-    font-size: 9.2px;
-    font-weight: 700;
-    flex-shrink: 0;
+  .ledger-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex: 1;
   }
-  .wire-tag {
-    color: #F7D37A;
+  .ledger-col:not(:last-child) {
+    border-right: 1px solid #C5B9A0;
+    padding-right: 10px;
+  }
+  .ledger-head {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    letter-spacing: 0.35px;
+    font-size: 10.6px;
+    font-weight: 700;
+    letter-spacing: 0.75px;
+    border-bottom: 1.5px solid;
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
   }
-  .wire-dot {
-    color: #7D8C9E;
-    margin: 0 1px;
+  .ledger-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5.5px;
+  }
+  .ledger-item {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.26;
+    color: #1F2630;
+  }
+  .ledger-loc {
+    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+    font-size: 10.6px;
+    color: #111620;
+    letter-spacing: 0.3px;
+  }
+  .ledger-src {
+    color: #555E6C;
+    font-size: 10.2px;
   }
 </style>
 </head>
@@ -413,29 +417,43 @@ export function buildEditionHtml() {
     </header>
 
     <section class="upper-grid">
-      <div class="atlas-col">
+      <div class="atlas-box">
         <div class="atlas-frame">
-          <canvas data-art="map" width="984" height="444"></canvas>
+          <canvas data-art="map" width="960" height="476"></canvas>
         </div>
-        <div class="atlas-briefs">
-          ${mapDispatchHtml}
-        </div>
+        <p class="atlas-cap"><strong>WORLD DISPATCH ATLAS:</strong> ${esc(EDITION.atlasCaption)}</p>
       </div>
-      ${storyCard(hero, { cls: 'hero-card', canvasW: 954, canvasH: 344, cssH: 172 })}
+      ${storyCard(hero, { cls: 'hero-card', canvasW: 954, canvasH: 344, cssH: 130, showBeat: true })}
+      ${storyCard(gulf, { cls: 'gulf-card', canvasW: 780, canvasH: 344, cssH: 130, showBeat: true })}
     </section>
 
-    <section class="mid-grid">
-      ${mid.map((s) => storyCard(s, { cls: 'mid-card', canvasW: 636, canvasH: 300, cssH: 150 })).join('')}
+    <section class="five-grid">
+      ${mid
+        .map((s) => {
+          const [cw, ch] = canvasDims[s.slot];
+          return storyCard(s, { cls: 'mini-card', canvasW: cw, canvasH: ch, cssH: 96 });
+        })
+        .join('')}
     </section>
 
-    <section class="bot-grid">
-      ${bot.map((s) => storyCard(s, { cls: 'bot-card', canvasW: 472, canvasH: 276, cssH: 138, compactMeta: true })).join('')}
+    <section class="five-grid">
+      ${bot
+        .map((s) => {
+          const [cw, ch] = canvasDims[s.slot];
+          return storyCard(s, { cls: 'mini-card', canvasW: cw, canvasH: ch, cssH: 96 });
+        })
+        .join('')}
     </section>
 
-    <footer class="wire">
-      <span class="wire-prefix">${esc(EDITION.wirePrefix)}</span>
-      ${wireHtml}
-    </footer>
+    <section class="ledger-wrap">
+      <div class="ledger-banner">
+        <span>MORE WORLD DISPATCHES · SUNDAY, 6 DECEMBER 2026</span>
+        <span class="ledger-banner-note">15 ADDITIONAL SOURCED REPORTS · EVERY CONTINENT COVERED</span>
+      </div>
+      <div class="ledger-grid">
+        ${ledgerHtml}
+      </div>
+    </section>
   </main>
 
   <script>${getCanvasArtScript(JSON.stringify(allPins))}</script>

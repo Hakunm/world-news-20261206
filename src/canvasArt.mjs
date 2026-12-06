@@ -287,47 +287,85 @@ export function getCanvasArtScript(allPinsJson) {
     }
     ctx.restore();
 
-    // Clean map legend badge in South Pacific (generous width, zero text clip)
+    // Clean map legend badge in South Pacific
     ctx.fillStyle = 'rgba(18,29,44,0.90)';
     ctx.beginPath();
-    ctx.roundRect(14, h - 42, 304, 30, 4);
+    ctx.roundRect(12, h - 38, 256, 26, 4);
     ctx.fill();
     ctx.fillStyle = '#FAF3E4';
     ctx.textAlign = 'left';
-    ctx.font = '700 18px Bahnschrift, Arial Narrow, Arial, sans-serif';
-    ctx.fillText('DISPATCH ATLAS · 6 DEC 2026', 26, h - 21);
+    ctx.font = '700 15.5px Bahnschrift, Arial Narrow, Arial, sans-serif';
+    ctx.fillText('DISPATCH ATLAS · 6 DEC 2026', 22, h - 20);
 
-    // Tidy geographic nudges so dense Europe/Middle East pins NEVER overlap
+    // Compute positions with clean pairwise separation so ZERO numbered pins ever touch or overlap!
     const nudges = {
-      '1': [-8, 6],     // Gaza/Israel
-      '2': [4, 18],     // Riyadh/Gulf
-      '3': [10, 6],     // Kyiv
-      '9': [16, -2],    // Pakistan-India
-      '10': [6, -12],   // Lithuania
-      '12': [-12, -8],  // London
+      '1': [-10, 6],    // Gaza/Israel
+      '2': [8, 22],     // Riyadh/Gulf
+      '3': [14, -4],    // Kyiv
+      '4': [26, 12],    // Tokyo (shifted slightly east into Pacific)
+      '5': [0, -24],    // Seoul (shifted cleanly north-east over Sea of Japan/Manchuria)
+      '11': [-16, -10], // London
+      '12': [-32, 6],   // Beijing (shifted cleanly west in North China)
     };
-
-    // Draw secondary wire pins (9..14) first, then primary featured pins (1..8) on top
-    const ordered = [...MAP_PINS].sort((a, b) => Number(b.num) - Number(a.num));
-    for (const p of ordered) {
+    const numbered = MAP_PINS.filter(p => !p.dot).map(p => {
       let [px, py] = proj(p.lon, p.lat);
       const n = nudges[p.num];
       if (n) { px += n[0]; py += n[1]; }
-      const isPrimary = Number(p.num) <= 8;
-      const r = isPrimary ? 18.5 : 14.5;
+      return { ...p, px, py };
+    });
+    // Guarantee minimum 36px center-to-center distance between all numbered pins (r=15 => 6px clear gap!)
+    for (let iter = 0; iter < 12; iter++) {
+      for (let i = 0; i < numbered.length; i++) {
+        for (let j = i + 1; j < numbered.length; j++) {
+          const dx = numbered[j].px - numbered[i].px;
+          const dy = numbered[j].py - numbered[i].py;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          const minD = 37;
+          if (dist < minD) {
+            const push = (minD - dist) * 0.52;
+            const ux = dx / dist, uy = dy / dist;
+            numbered[i].px -= ux * push; numbered[i].py -= uy * push;
+            numbered[j].px += ux * push; numbered[j].py += uy * push;
+          }
+        }
+      }
+    }
 
-      // Soft halo
+    // Draw subtle ledger dots (pushed clear of numbered pins), then bold numbered pins 1..12 on top
+    for (const p of MAP_PINS) {
+      if (p.dot) {
+        let [px, py] = proj(p.lon, p.lat);
+        for (const np of numbered) {
+          const dx = px - np.px, dy = py - np.py;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          if (dist < 26) {
+            px = np.px + (dx / dist) * 26;
+            py = np.py + (dy / dist) * 26;
+          }
+        }
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = '#FCF8EE';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 5.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    for (const p of numbered.sort((a, b) => Number(b.num) - Number(a.num))) {
+      const { px, py } = p;
+      const r = 15;
+
       ctx.fillStyle = p.color;
       ctx.globalAlpha = 0.24;
       ctx.beginPath();
-      ctx.arc(px, py, r + 6.5, 0, Math.PI * 2);
+      ctx.arc(px, py, r + 4.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
 
-      // Crisp pin circle
       ctx.fillStyle = p.color;
       ctx.strokeStyle = '#FCF8EE';
-      ctx.lineWidth = isPrimary ? 3.4 : 2.6;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.arc(px, py, r, 0, Math.PI * 2);
       ctx.fill();
@@ -336,9 +374,7 @@ export function getCanvasArtScript(allPinsJson) {
       ctx.fillStyle = '#FCF8EE';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = isPrimary
-        ? '700 22px Bahnschrift, Arial Narrow, Arial, sans-serif'
-        : '700 17px Bahnschrift, Arial Narrow, Arial, sans-serif';
+      ctx.font = '700 18px Bahnschrift, Arial Narrow, Arial, sans-serif';
       ctx.fillText(String(p.num), px, py + 1);
       ctx.textBaseline = 'alphabetic';
     }
@@ -1035,15 +1071,197 @@ export function getCanvasArtScript(allPinsJson) {
     paintLightFinish(ctx, w, h);
   }
 
+  // =========================================================================
+  // 9. SEOUL: CHEONG WA DAE (BLUE HOUSE) COBALT TILED ROOF + MT. BUGAKSAN
+  // =========================================================================
+  function paintSeoul(ctx, w, h) {
+    ctx.fillStyle = makeGrad(ctx, 0, 0, 0, h, [[0, '#3876AE'], [0.52, '#92C2E4'], [1, '#EFE6D2']]);
+    ctx.fillRect(0, 0, w, h);
+    paintClouds(ctx, 0, 10, w, h * 0.35, 8, 'rgba(255,255,255,0.72)', 0.55, 901);
+
+    // Granite Mount Bugaksan backdrop behind Blue House
+    ctx.fillStyle = '#4B6682';
+    ctx.beginPath();
+    ctx.moveTo(0, h); ctx.lineTo(0, h * 0.56); ctx.quadraticCurveTo(w * 0.26, h * 0.28, w * 0.50, h * 0.16);
+    ctx.quadraticCurveTo(w * 0.76, h * 0.28, w, h * 0.52); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+    // Pine foothills
+    ctx.fillStyle = '#254C3C';
+    ctx.beginPath();
+    ctx.moveTo(0, h); ctx.lineTo(0, h * 0.68); ctx.quadraticCurveTo(w * 0.5, h * 0.54, w, h * 0.66);
+    ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+
+    // Sunlit stone lawn foreground
+    ctx.fillStyle = '#4F7C4D';
+    ctx.fillRect(0, h * 0.80, w, h * 0.20);
+    ctx.fillStyle = '#E6DDC6';
+    ctx.beginPath(); ctx.moveTo(w * 0.38, h * 0.80); ctx.lineTo(w * 0.62, h * 0.80); ctx.lineTo(w * 0.74, h); ctx.lineTo(w * 0.26, h); ctx.closePath(); ctx.fill();
+
+    // Iconic Cheong Wa Dae Main Hall + Sweeping Cobalt-Blue Giwa Roof!
+    const bx = w * 0.14, bw = w * 0.72, wallY = h * 0.54, wallH = h * 0.28;
+    ctx.fillStyle = '#F2ECE0';
+    ctx.fillRect(bx + 24, wallY, bw - 48, wallH);
+    ctx.fillStyle = '#1E2D3D';
+    ctx.fillRect(bx + 36, wallY + 12, bw - 72, wallH - 18);
+    // Warm traditional colonnade pillars
+    for (let i = 0; i < 7; i++) {
+      ctx.fillStyle = '#E6D8BA';
+      ctx.fillRect(bx + 44 + i * ((bw - 98) / 6), wallY + 10, 9, wallH - 14);
+    }
+    // Sweeping lower & upper cobalt-blue tiled Korean roofs
+    function drawBlueRoof(cx, y, rw, rh) {
+      ctx.fillStyle = makeGrad(ctx, cx, y - rh, cx, y + 6, [[0, '#134982'], [0.55, '#1D6CB8'], [1, '#103D6E']]);
+      ctx.beginPath();
+      ctx.moveTo(cx - rw * 0.56, y + 4);
+      ctx.quadraticCurveTo(cx - rw * 0.35, y - rh * 0.35, cx - rw * 0.26, y - rh);
+      ctx.lineTo(cx + rw * 0.26, y - rh);
+      ctx.quadraticCurveTo(cx + rw * 0.35, y - rh * 0.35, cx + rw * 0.56, y + 4);
+      ctx.quadraticCurveTo(cx, y - 6, cx - rw * 0.56, y + 4);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#9ED4F7'; ctx.lineWidth = 2.2; ctx.stroke();
+    }
+    drawBlueRoof(w * 0.5, wallY + 6, bw * 1.06, 36);
+    drawBlueRoof(w * 0.5, wallY - 22, bw * 0.74, 34);
+    paintLightFinish(ctx, w, h);
+  }
+
+  // =========================================================================
+  // 10. SOUTH AFRICA: TRANSNET PORT CRANES + CYBER FORCE MAJEURE LOCK
+  // =========================================================================
+  function paintTransnet(ctx, w, h) {
+    ctx.fillStyle = makeGrad(ctx, 0, 0, 0, h * 0.74, [[0, '#3675A8'], [0.58, '#8CC0DF'], [1, '#F2D8B0']]);
+    ctx.fillRect(0, 0, w, h);
+    paintClouds(ctx, 0, 8, w, h * 0.32, 8, 'rgba(255,255,255,0.68)', 0.52, 910);
+
+    // Coastal harbor sea & concrete quay
+    ctx.fillStyle = '#1D5E78'; ctx.fillRect(0, h * 0.68, w, h * 0.32);
+    ctx.fillStyle = '#737A82'; ctx.fillRect(0, h * 0.74, w, h * 0.26);
+
+    // Towering red-and-white container port gantry cranes
+    ctx.strokeStyle = '#B82E25'; ctx.lineWidth = 5;
+    for (const cx of [w * 0.18, w * 0.78]) {
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, h * 0.74); ctx.lineTo(cx - 10, h * 0.22); ctx.lineTo(cx + 10, h * 0.22); ctx.lineTo(cx + 24, h * 0.74);
+      ctx.moveTo(cx - 46, h * 0.32); ctx.lineTo(cx + 58, h * 0.20);
+      ctx.stroke();
+    }
+
+    // Colorful stacked shipping containers along quay
+    const boxes = [
+      [22, 146, 72, 26, '#C23A2B'], [98, 146, 72, 26, '#1E588A'], [216, 146, 72, 26, '#D48C28'], [292, 146, 72, 26, '#1B6E52'],
+      [42, 118, 72, 26, '#246696'], [264, 118, 72, 26, '#B8342A'],
+    ];
+    for (const [bx, by, bw, bh, col] of boxes) {
+      const sy = h * (by / 200), sh = h * (bh / 200), sx = w * (bx / 384), sw = w * (bw / 384);
+      ctx.fillStyle = col; ctx.fillRect(sx, sy, sw, sh);
+      ctx.strokeStyle = '#18202A'; ctx.lineWidth = 1.8; ctx.strokeRect(sx, sy, sw, sh);
+    }
+
+    // Crisp Navy & Amber Cyber Lock Shield in Center
+    const sx = w * 0.50, sy = h * 0.48;
+    ctx.save();
+    ctx.shadowColor = 'rgba(14,22,36,0.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#132238';
+    ctx.strokeStyle = '#F6C654'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - 58); ctx.lineTo(sx + 48, sy - 38); ctx.lineTo(sx + 48, sy + 6);
+    ctx.quadraticCurveTo(sx + 46, sy + 44, sx, sy + 62);
+    ctx.quadraticCurveTo(sx - 46, sy + 44, sx - 48, sy + 6);
+    ctx.lineTo(sx - 48, sy - 38); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // Padlock icon inside shield
+    ctx.strokeStyle = '#F8D470'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(sx, sy - 10, 16, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = '#E84A38';
+    ctx.beginPath(); ctx.roundRect(sx - 22, sy - 8, 44, 34, 4); ctx.fill();
+    ctx.fillStyle = '#FFF5D8'; ctx.beginPath(); ctx.arc(sx, sy + 8, 5.5, 0, Math.PI * 2); ctx.fill();
+
+    paintLightFinish(ctx, w, h);
+  }
+
+  // =========================================================================
+  // 11. AMERICAS WEATHER & CIVIC: ARKANSAS TORNADO OVER OZARK PLAINS
+  // =========================================================================
+  function paintWeather(ctx, w, h) {
+    ctx.fillStyle = makeGrad(ctx, 0, 0, 0, h, [[0, '#2C3D52'], [0.46, '#627B8E'], [0.76, '#D8A66E'], [1, '#7A5434']]);
+    ctx.fillRect(0, 0, w, h);
+    // Dramatic brooding supercell storm cloud wall
+    paintClouds(ctx, 0, 0, w, h * 0.40, 20, 'rgba(34,46,62,0.78)', 0.65, 920);
+    // Golden plains horizon
+    ctx.fillStyle = '#4B5B38';
+    ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * 0.72); ctx.quadraticCurveTo(w * 0.5, h * 0.66, w, h * 0.72); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+    // Sculpted swirling tornado funnel touching horizon
+    ctx.fillStyle = makeGrad(ctx, w * 0.34, h * 0.22, w * 0.66, h * 0.74, [[0, '#222C3A'], [0.55, '#546476'], [1, '#A68868']]);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.26, h * 0.22);
+    ctx.bezierCurveTo(w * 0.38, h * 0.44, w * 0.46, h * 0.58, w * 0.47, h * 0.74);
+    ctx.lineTo(w * 0.54, h * 0.74);
+    ctx.bezierCurveTo(w * 0.56, h * 0.56, w * 0.66, h * 0.40, w * 0.78, h * 0.22);
+    ctx.closePath(); ctx.fill();
+    // Swirling funnel wind bands
+    ctx.strokeStyle = 'rgba(240,224,196,0.52)'; ctx.lineWidth = 2.6;
+    for (let k = 0; k < 5; k++) {
+      const y = h * (0.34 + k * 0.085);
+      const rw = (58 - k * 9);
+      ctx.beginPath(); ctx.ellipse(w * 0.51, y, rw, 7, -0.1, 0.1, Math.PI - 0.1); ctx.stroke();
+    }
+    // Swirling ground debris cloud
+    paintClouds(ctx, w * 0.36, h * 0.64, w * 0.30, h * 0.16, 12, 'rgba(92,70,50,0.72)', 0.62, 921);
+    // Small silhouetted prairie homes on left
+    ctx.fillStyle = '#1B222A';
+    ctx.fillRect(w * 0.10, h * 0.68, 34, 24);
+    ctx.beginPath(); ctx.moveTo(w * 0.08, h * 0.68); ctx.lineTo(w * 0.145, h * 0.58); ctx.lineTo(w * 0.21, h * 0.68); ctx.closePath(); ctx.fill();
+    paintLightFinish(ctx, w, h);
+  }
+
+  // =========================================================================
+  // 12. LONDON & D.C. AI: BRIGHT NEURAL CONSTELLATION + ARCHITECTURAL PAUSE
+  // =========================================================================
+  function paintAi(ctx, w, h) {
+    ctx.fillStyle = makeGrad(ctx, 0, 0, 0, h, [[0, '#1B3A66'], [0.60, '#2F649C'], [1, '#4C87BA']]);
+    ctx.fillRect(0, 0, w, h);
+    radialGlow(ctx, w * 0.5, h * 0.5, 8, w * 0.45, [[0, 'rgba(156,238,255,0.45)'], [1, 'rgba(0,0,0,0)']]);
+
+    // Luminous neural nodes & links
+    const nodes = [
+      [w*0.10, h*0.22], [w*0.14, h*0.72], [w*0.28, h*0.44], [w*0.26, h*0.80],
+      [w*0.50, h*0.16], [w*0.50, h*0.84], [w*0.72, h*0.44], [w*0.74, h*0.80],
+      [w*0.90, h*0.24], [w*0.86, h*0.72],
+    ];
+    ctx.strokeStyle = 'rgba(176,242,255,0.58)'; ctx.lineWidth = 2;
+    const edges = [[0,2],[1,2],[1,3],[2,4],[2,5],[3,5],[4,6],[5,6],[5,7],[6,8],[6,9],[7,9]];
+    for (const [a, b] of edges) {
+      ctx.beginPath(); ctx.moveTo(nodes[a][0], nodes[a][1]); ctx.lineTo(nodes[b][0], nodes[b][1]); ctx.stroke();
+    }
+    ctx.fillStyle = '#D8FAFF';
+    for (const [nx, ny] of nodes) { ctx.beginPath(); ctx.arc(nx, ny, 5.5, 0, Math.PI * 2); ctx.fill(); }
+
+    // Bold Crimson & Ivory PAUSE Emblem
+    const cx = w * 0.5, cy = h * 0.5, r = 56;
+    ctx.save();
+    ctx.shadowColor = 'rgba(10,18,32,0.42)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#B82820'; ctx.strokeStyle = '#FCF8EE'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#FCF8EE';
+    ctx.fillRect(cx - 22, cy - 26, 15, 52);
+    ctx.fillRect(cx + 7, cy - 26, 15, 52);
+
+    paintLightFinish(ctx, w, h);
+  }
+
   const PAINTERS = {
     map: paintWorldMap,
     hero: paintHero,
     gulf: paintGulf,
     ukraine: paintUkraine,
     boj: paintBoj,
+    seoul: paintSeoul,
     congo: paintCongo,
+    transnet: paintTransnet,
     americas: paintAmericas,
+    weather: paintWeather,
     bondi: paintBondi,
+    ai: paintAi,
     sport: paintSport,
   };
 
