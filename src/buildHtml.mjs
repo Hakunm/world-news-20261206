@@ -1,7 +1,7 @@
 // Builds the 1024x1024 V6 Date-First Collector's World Edition for Sunday, 6 December 2026:
 // Monumental date masthead + Day-in-Numbers KPI strip + 3 Hero Feature Cards + 2x4 Illustrated Cards
 // + Bottom Sunlit Robinson Atlas & 20-story single-line sourced index + Single-Day Audit & Certainty Legend.
-import { EDITION, CERTAINTY, STORIES, INDEX_LEFT, INDEX_RIGHT } from './stories.mjs';
+import { EDITION, CERTAINTY, STORIES, SECONDARY_DOTS, INDEX_LEFT, INDEX_RIGHT } from './stories.mjs';
 import { getCanvasArtScript } from './canvasArt.mjs';
 
 function esc(s) {
@@ -77,21 +77,22 @@ export function buildEditionHtml() {
   for (const s of STORIES) {
     for (const p of s.mapPins) allPins.push(p);
   }
+  for (const d of SECONDARY_DOTS) allPins.push(d);
 
   const heroDims = {
-    hero: [926, 344],
-    gulf: [926, 344],
-    ukraine: [808, 300],
+    hero: [994, 344],
+    gulf: [994, 344],
+    ukraine: [870, 300],
   };
   const subDims = {
-    boj: [874, 300],
-    congo: [700, 240],
-    americas: [700, 240],
-    bondi: [700, 240],
-    seoul: [700, 240],
-    transnet: [700, 240],
-    ai: [700, 240],
-    sport: [700, 240],
+    boj: [966, 300],
+    congo: [772, 240],
+    americas: [772, 240],
+    bondi: [772, 240],
+    seoul: [772, 240],
+    transnet: [772, 240],
+    ai: [772, 240],
+    sport: [772, 240],
   };
 
   const numbersHtml = EDITION.numbers
@@ -109,6 +110,25 @@ export function buildEditionHtml() {
       (c) =>
         `<span class="leg-item"><span class="cert-pill" style="background:${c.bg}">${esc(c.label)}</span> ${esc(c.desc)}</span>`
     )
+    .join('');
+
+  // Programmatically compute exact verification counts across all 39 stories (zero drift possible!)
+  const allCerts = [
+    ...STORIES.map((s) => s.certainty),
+    ...INDEX_LEFT.map((i) => i.cert),
+    ...INDEX_RIGHT.map((i) => i.cert),
+  ];
+  const certTotals = Object.keys(CERTAINTY).map((k) => ({
+    key: k,
+    ...CERTAINTY[k],
+    count: allCerts.filter((x) => x === k).length,
+  }));
+  const totalStories = allCerts.length;
+  const certBarsHtml = certTotals
+    .map((c) => {
+      const pct = Math.round((c.count / totalStories) * 100);
+      return `<div class="cb-row"><span class="cb-lbl">${esc(c.label)}</span><div class="cb-track"><div class="cb-fill" style="width:${pct}%;background:${c.bg}"></div></div><span class="cb-cnt">${c.count}</span></div>`;
+    })
     .join('');
 
   return `<!DOCTYPE html>
@@ -238,9 +258,9 @@ export function buildEditionHtml() {
   }
   .num-val {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
-    line-height: 1.02;
+    line-height: 1.0;
     color: #111824;
   }
   .num-ref {
@@ -269,8 +289,8 @@ export function buildEditionHtml() {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 0 12px 5px 12px;
+    gap: 5px;
+    padding: 0 12px 4px 12px;
     min-height: 0;
   }
 
@@ -278,7 +298,7 @@ export function buildEditionHtml() {
   .hero-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 7px;
   }
   .hero-card {
     background: #FFFFFF;
@@ -294,8 +314,8 @@ export function buildEditionHtml() {
     overflow: hidden;
     background: #142238;
   }
-  .hero-art { height: 122px; }
-  .sub-art { height: 84px; }
+  .hero-art { height: 112px; }
+  .sub-art { height: 76px; }
   .art-wrap canvas {
     display: block;
     width: 100%;
@@ -376,40 +396,40 @@ export function buildEditionHtml() {
   }
 
   .hero-body {
-    padding: 5px 8px 5px 8px;
+    padding: 4px 7px 4px 7px;
     display: flex;
     flex-direction: column;
-    gap: 2.5px;
+    gap: 2px;
     flex: 1;
   }
   .beat-line {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 9.4px;
+    font-size: 9.2px;
     font-weight: 700;
     letter-spacing: 0.65px;
     text-transform: uppercase;
   }
   .hero-body .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 16.5px;
+    font-size: 16px;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.08;
     color: #10151F;
   }
   .hero-body .deck {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 10.6px;
-    line-height: 1.24;
+    font-size: 10.3px;
+    line-height: 1.21;
     color: #242C38;
   }
   .hero-body .why {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 10.2px;
-    line-height: 1.22;
+    font-size: 9.9px;
+    line-height: 1.19;
     color: #192230;
     background: #F4EFE3;
     border-left: 2.5px solid #B82920;
-    padding: 2.5px 5px;
+    padding: 2px 5px;
     margin-top: 1px;
   }
   .hero-body .why strong {
@@ -441,42 +461,42 @@ export function buildEditionHtml() {
     flex-direction: column;
   }
   .sub-body {
-    padding: 4px 6px 4px 6px;
+    padding: 3.5px 6px 3.5px 6px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1.5px;
     flex: 1;
   }
   .sub-body .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 13.6px;
+    font-size: 13.4px;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.08;
     color: #10151F;
   }
   .sub-body .deck {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 10.1px;
-    line-height: 1.2;
+    font-size: 9.9px;
+    line-height: 1.18;
     color: #27303C;
   }
 
-  /* BAND 4: BOTTOM ATLAS + 20-STORY SOURCED SINGLE-LINE INDEX */
+  /* BAND 4: BOTTOM ATLAS + 28-STORY SOURCED SINGLE-LINE INDEX */
   .lower-band {
     display: grid;
-    grid-template-columns: 224px 1fr;
+    grid-template-columns: 226px 1fr;
     gap: 8px;
     background: #FFFFFF;
     border: 1px solid #C6BCA4;
     border-radius: 3px;
-    padding: 5px 7px;
+    padding: 4px 7px;
     flex: 1;
     min-height: 0;
   }
   .atlas-side {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2.5px;
     border-right: 1px solid #D8CEB8;
     padding-right: 7px;
   }
@@ -485,26 +505,26 @@ export function buildEditionHtml() {
     align-items: center;
     justify-content: space-between;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10.2px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.65px;
     color: #9E2018;
     border-bottom: 1.2px solid #D8CEB8;
-    padding-bottom: 2px;
+    padding-bottom: 1.5px;
     text-transform: uppercase;
   }
   .band-head-sub {
     color: #555E6D;
-    font-size: 9.2px;
+    font-size: 9px;
     font-weight: 600;
   }
   .atlas-frame {
-    flex: 1;
+    flex: 0 0 132px;
+    height: 132px;
     border: 1px solid #8DA6BA;
     border-radius: 2px;
     overflow: hidden;
     background: #C4DFEE;
-    min-height: 114px;
   }
   .atlas-frame canvas {
     display: block;
@@ -513,54 +533,100 @@ export function buildEditionHtml() {
   }
   .atlas-cap {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 8.8px;
+    font-size: 8.6px;
     font-weight: 600;
-    letter-spacing: 0.35px;
+    letter-spacing: 0.3px;
     color: #525B6B;
     text-align: center;
+    line-height: 1.15;
     text-transform: uppercase;
+  }
+  .cert-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2.5px;
+    background: #F8F4EA;
+    border: 1px solid #D8CEB8;
+    border-radius: 2px;
+    padding: 4px 6px;
+  }
+  .cert-box-head {
+    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+    font-size: 8.6px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #3B4454;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+  }
+  .cb-row {
+    display: grid;
+    grid-template-columns: 52px 1fr 16px;
+    align-items: center;
+    gap: 4px;
+    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #242C38;
+  }
+  .cb-track {
+    height: 6.5px;
+    background: #E5DEC9;
+    border-radius: 1.5px;
+    overflow: hidden;
+  }
+  .cb-fill {
+    height: 100%;
+    border-radius: 1.5px;
+  }
+  .cb-cnt {
+    text-align: right;
+    color: #141922;
   }
   .index-side {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     min-width: 0;
   }
   .index-cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 7px;
     flex: 1;
   }
   .idx-col {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1px;
+    gap: 0.5px;
     min-width: 0;
   }
   .idx-row {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.25px;
-    line-height: 1.22;
-    letter-spacing: -0.06px;
+    font-size: 8.85px;
+    line-height: 1.15;
+    letter-spacing: -0.08px;
     color: #1E2530;
     white-space: nowrap;
     overflow: hidden;
   }
   .idx-sq {
     display: inline-block;
-    width: 6px;
-    height: 6px;
+    width: 5.5px;
+    height: 5.5px;
     border-radius: 1px;
-    margin-right: 3px;
+    margin-right: 2.5px;
     vertical-align: 0.5px;
   }
   .idx-num {
     font-family: "Bahnschrift", Arial, sans-serif;
     font-weight: 700;
     color: #184A7E;
-    margin-right: 2.5px;
+    margin-right: 2px;
   }
   .idx-loc {
     color: #111620;
@@ -568,7 +634,7 @@ export function buildEditionHtml() {
   }
   .idx-src {
     color: #5C6573;
-    font-size: 8.8px;
+    font-size: 8.45px;
   }
 
   /* BAND 5: DATE AUDIT + VERIFICATION LEGEND FOOTER */
@@ -667,14 +733,18 @@ export function buildEditionHtml() {
 
       <section class="lower-band">
         <div class="atlas-side">
-          <div class="band-head"><span>WHERE IT HAPPENED</span><span class="band-head-sub">pins 1–11</span></div>
+          <div class="band-head"><span>WHERE IT HAPPENED</span><span class="band-head-sub">1–11 + dots #12–39</span></div>
           <div class="atlas-frame">
-            <canvas data-art="map" width="608" height="390"></canvas>
+            <canvas data-art="map" width="638" height="390"></canvas>
           </div>
-          <div class="atlas-cap">6 continents · 13 regions · 31 dated stories</div>
+          <div class="atlas-cap">6 continents · 15 regions · 39 dated stories</div>
+          <div class="cert-box">
+            <div class="cert-box-head"><span>SOURCE VERIFICATION MIX</span><span>n = ${totalStories}</span></div>
+            ${certBarsHtml}
+          </div>
         </div>
         <div class="index-side">
-          <div class="band-head"><span>ALSO ON SUNDAY 6 DECEMBER</span><span class="band-head-sub">20 more dated & sourced dispatches · square = verification tier</span></div>
+          <div class="band-head"><span>ALSO ON SUNDAY 6 DECEMBER</span><span class="band-head-sub">28 more dated & sourced dispatches · square = verification tier</span></div>
           <div class="index-cols">
             <div class="idx-col">${INDEX_LEFT.map(indexRow).join('')}</div>
             <div class="idx-col">${INDEX_RIGHT.map(indexRow).join('')}</div>
@@ -689,7 +759,7 @@ export function buildEditionHtml() {
       </div>
       <div class="legend-bar">
         <div class="leg-group"><strong>VERIFICATION:</strong> ${legendHtml}</div>
-        <span class="leg-note">Original Canvas drawings, not photos · All 31 stories verified 6 Dec 2026</span>
+        <span class="leg-note">Original Canvas drawings, not photos · All 39 stories verified 6 Dec 2026</span>
       </div>
     </footer>
   </div>

@@ -287,6 +287,18 @@ export function getCanvasArtScript(allPinsJson) {
     }
     ctx.restore();
 
+    // Render subtle secondary dispatch dots (#12..#39) FIRST so global 6-continent coverage pops cleanly under pins 1..11
+    for (const d of MAP_PINS.filter(p => p.dot)) {
+      const [dx, dy] = proj(d.lon, d.lat);
+      ctx.fillStyle = d.color;
+      ctx.strokeStyle = '#FCF8EE';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
     // Compute positions with clean pairwise separation so ZERO numbered pins ever touch or overlap!
     const nudges = {
       '1': [-10, 6],    // Gaza/Israel
@@ -437,29 +449,29 @@ export function getCanvasArtScript(allPinsJson) {
     ctx.fillStyle = makeGrad(ctx, cx - cr, cy - cr, cx + cr, cy + cr, [[0, '#FCE39C'], [0.5, '#C48D32'], [1, '#785216']]);
     ctx.fill();
     ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-    ctx.fillStyle = '#0E1F3A'; ctx.fill();
+    ctx.fillStyle = '#FCF6E6'; ctx.fill();
 
-    // Red 5-minute countdown wedge (11:55 -> 12:00)
+    // Bold crimson 5-minute countdown wedge (11:55 -> 12:00)
     ctx.beginPath(); ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, cr - 7, -Math.PI / 2 - Math.PI / 6, -Math.PI / 2);
-    ctx.closePath(); ctx.fillStyle = 'rgba(226,64,48,0.72)'; ctx.fill();
+    ctx.arc(cx, cy, cr - 6, -Math.PI / 2 - Math.PI / 6, -Math.PI / 2);
+    ctx.closePath(); ctx.fillStyle = 'rgba(210,44,34,0.78)'; ctx.fill();
 
     for (let i = 0; i < 12; i++) {
       const a = (i * Math.PI) / 6 - Math.PI / 2;
       const major = i % 3 === 0;
-      ctx.strokeStyle = major ? '#FFF5DE' : 'rgba(240,206,134,0.76)';
-      ctx.lineWidth = major ? 4.8 : 2.2;
+      ctx.strokeStyle = major ? '#142238' : 'rgba(26,44,72,0.58)';
+      ctx.lineWidth = major ? 5.2 : 2.4;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * (major ? cr - 22 : cr - 13), cy + Math.sin(a) * (major ? cr - 22 : cr - 13));
       ctx.lineTo(cx + Math.cos(a) * (cr - 5), cy + Math.sin(a) * (cr - 5));
       ctx.stroke();
     }
-    ctx.strokeStyle = '#FFF6E4'; ctx.lineWidth = 6.5;
+    ctx.strokeStyle = '#111E32'; ctx.lineWidth = 7;
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 4, cy - cr * 0.56); ctx.stroke();
-    ctx.strokeStyle = '#F24D3C'; ctx.lineWidth = 5;
+    ctx.strokeStyle = '#C8281E'; ctx.lineWidth = 5.4;
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - Math.sin(Math.PI / 6) * cr * 0.78, cy - Math.cos(Math.PI / 6) * cr * 0.78); ctx.stroke();
-    ctx.fillStyle = '#F6CF72'; ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#B87C1E'; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
 
     // Sunlit Jerusalem limestone Knesset colonnade
     const ky = h * 0.63;
@@ -1190,7 +1202,18 @@ export function getCanvasArtScript(allPinsJson) {
   function paintAi(ctx, w, h) {
     ctx.fillStyle = makeGrad(ctx, 0, 0, 0, h, [[0, '#1B3A66'], [0.60, '#2F649C'], [1, '#4C87BA']]);
     ctx.fillRect(0, 0, w, h);
-    radialGlow(ctx, w * 0.5, h * 0.5, 8, w * 0.45, [[0, 'rgba(156,238,255,0.45)'], [1, 'rgba(0,0,0,0)']]);
+    radialGlow(ctx, w * 0.5, h * 0.45, 8, w * 0.45, [[0, 'rgba(156,238,255,0.45)'], [1, 'rgba(0,0,0,0)']]);
+
+    // Subtle London Westminster / Elizabeth Tower (Big Ben) silhouette on left horizon grounding London · AI
+    ctx.fillStyle = 'rgba(12,26,48,0.42)';
+    const bx = w * 0.14;
+    ctx.fillRect(0, h * 0.66, w * 0.34, h * 0.34);
+    ctx.fillRect(bx - 16, h * 0.28, 32, h * 0.72);
+    ctx.beginPath(); ctx.moveTo(bx - 18, h * 0.28); ctx.lineTo(bx, h * 0.10); ctx.lineTo(bx + 18, h * 0.28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,232,164,0.85)';
+    ctx.beginPath(); ctx.arc(bx, h * 0.39, 9.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(12,26,48,0.34)';
+    ctx.fillRect(w * 0.70, h * 0.68, w * 0.30, h * 0.32);
 
     // Luminous neural nodes & links
     const nodes = [

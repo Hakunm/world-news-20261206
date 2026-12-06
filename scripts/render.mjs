@@ -64,11 +64,21 @@ try {
     }
     const bottomEl = document.querySelector('.footer-band') || document.querySelector('.ledger-wrap');
     const bottomRect = bottomEl.getBoundingClientRect();
+    const aspects = [];
+    for (const c of document.querySelectorAll('canvas[data-art]')) {
+      const r = c.getBoundingClientRect();
+      aspects.push({
+        slot: c.getAttribute('data-art'),
+        css: `${Math.round(r.width)}x${Math.round(r.height)}`,
+        ratioDiffPct: Math.round(Math.abs((c.width / c.height) / (r.width / r.height) - 1) * 100),
+      });
+    }
     return {
       renderedCount,
       clips,
       bottomEdge: Math.round(bottomRect.bottom),
       sheetHeight: Math.round(sheetRect.height),
+      aspects,
     };
   });
 
@@ -107,11 +117,11 @@ try {
   // Also save full PNG + 300px thumbnail to auditDir if requested
   if (auditDir) {
     mkdirSync(auditDir, { recursive: true });
-    const fullAuditPng = resolve(auditDir, 'v6-full.png');
+    const fullAuditPng = resolve(auditDir, 'v7-full.png');
     await page.screenshot({ path: fullAuditPng, type: 'png', clip: { x: 0, y: 0, width: 1024, height: 1024 } });
-    copyFileSync(out300, resolve(auditDir, 'v6-300px.png'));
+    copyFileSync(out300, resolve(auditDir, 'v7-300px.png'));
     console.log('Saved audit full  ->', fullAuditPng);
-    console.log('Saved audit 300px ->', resolve(auditDir, 'v6-300px.png'));
+    console.log('Saved audit 300px ->', resolve(auditDir, 'v7-300px.png'));
   }
 
   console.log('Saved 1024px ->', outPng);
