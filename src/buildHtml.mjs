@@ -1,8 +1,8 @@
-// Builds the 1024x1024 V8 Date-First Vector Editorial World Edition for Sunday, 6 December 2026:
-// Monumental date masthead + 6-domain KPI strip + 3 unobstructed Vector Hero Cards + 2x4 Vector Secondary Cards
-// + Robinson Vector World Atlas & 22 spacious single-line sourced dispatches + Single-Day Date Audit & Legend.
+// Builds the 1024x1024 V9 Date-First Painted Canvas Editorial Edition for Sunday, 6 December 2026:
+// Monumental date masthead + 6-KPI bar + 3 unobstructed Painterly Hero Cards + 2x4 Painterly Secondary Cards
+// + Sunlit Robinson Atlas & 22 spacious single-line sourced dispatches + Single-Day Date Audit & Legend.
 import { EDITION, CERTAINTY, STORIES, SECONDARY_DOTS, INDEX_LEFT, INDEX_RIGHT } from './stories.mjs';
-import { renderSceneSvg, renderWorldMapSvg } from './svgArt.mjs';
+import { getCanvasArtScript } from './canvasArt.mjs';
 
 function esc(s) {
   return String(s)
@@ -17,7 +17,7 @@ function certPill(certKey) {
   return `<span class="cert-pill" style="background:${c.bg}">${esc(c.label)}</span>`;
 }
 
-function heroCard(story) {
+function heroCard(story, canvasW, canvasH) {
   return `
     <article class="hero-card" style="border-top:2.5px solid ${story.accent}">
       <div class="card-head">
@@ -25,7 +25,7 @@ function heroCard(story) {
         ${certPill(story.certainty)}
       </div>
       <div class="art-wrap hero-art">
-        ${renderSceneSvg(story.slot)}
+        <canvas data-art="${story.slot}" width="${canvasW}" height="${canvasH}"></canvas>
       </div>
       <div class="hero-body">
         <div class="beat-line" style="color:${story.accent}">${esc(story.beat)}</div>
@@ -37,7 +37,7 @@ function heroCard(story) {
     </article>`;
 }
 
-function subCard(story) {
+function subCard(story, canvasW, canvasH) {
   return `
     <article class="sub-card" style="border-top:2.5px solid ${story.accent}">
       <div class="card-head small">
@@ -45,7 +45,7 @@ function subCard(story) {
         ${certPill(story.certainty)}
       </div>
       <div class="art-wrap sub-art">
-        ${renderSceneSvg(story.slot)}
+        <canvas data-art="${story.slot}" width="${canvasW}" height="${canvasH}"></canvas>
       </div>
       <div class="sub-body">
         <h3 class="headline">${esc(story.headline)}</h3>
@@ -71,6 +71,24 @@ export function buildEditionHtml() {
   }
   for (const d of SECONDARY_DOTS) allPins.push(d);
 
+  // Exact 1:1 aspect-matched 2x-3x SSAA canvas dimensions (zero distortion!)
+  // hero CSS: 327x104 -> aspect 3.144; sub CSS: 243x71 -> aspect 3.42; map CSS: 216x126 -> aspect 1.714
+  const heroDims = {
+    hero: [1082, 344],
+    gulf: [1082, 344],
+    ukraine: [944, 300],
+  };
+  const subDims = {
+    boj: [1026, 300],
+    congo: [820, 240],
+    americas: [820, 240],
+    bondi: [820, 240],
+    seoul: [820, 240],
+    transnet: [820, 240],
+    ai: [820, 240],
+    sport: [820, 240],
+  };
+
   const numbersHtml = EDITION.numbers
     .map(
       (n) => `
@@ -88,7 +106,6 @@ export function buildEditionHtml() {
     )
     .join('');
 
-  // Programmatic verification mix summary (100% exact by construction)
   const allCerts = [
     ...STORIES.map((s) => s.certainty),
     ...INDEX_LEFT.map((i) => i.cert),
@@ -344,7 +361,7 @@ export function buildEditionHtml() {
   }
   .hero-art { height: 104px; }
   .sub-art { height: 71px; }
-  .art-wrap svg {
+  .art-wrap canvas {
     display: block;
     width: 100%;
     height: 100%;
@@ -366,7 +383,7 @@ export function buildEditionHtml() {
   }
   .hero-body .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 16.4px;
+    font-size: 16.6px;
     font-weight: 700;
     line-height: 1.08;
     color: #10151F;
@@ -424,7 +441,7 @@ export function buildEditionHtml() {
   }
   .sub-body .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 13.7px;
+    font-size: 13.8px;
     font-weight: 700;
     line-height: 1.08;
     color: #10151F;
@@ -436,7 +453,7 @@ export function buildEditionHtml() {
     color: #27303C;
   }
 
-  /* BAND 4: ROBINSON VECTOR WORLD ATLAS + 22 SPACIOUS SINGLE-LINE DISPATCHES */
+  /* BAND 4: SUNLIT ROBINSON ATLAS + 22 SPACIOUS SINGLE-LINE DISPATCHES */
   .lower-band {
     display: grid;
     grid-template-columns: 226px 1fr;
@@ -481,7 +498,7 @@ export function buildEditionHtml() {
     overflow: hidden;
     background: #C5E0EE;
   }
-  .atlas-frame svg {
+  .atlas-frame canvas {
     display: block;
     width: 100%;
     height: 100%;
@@ -654,22 +671,22 @@ export function buildEditionHtml() {
 
     <main class="body">
       <section class="hero-grid">
-        ${heroes.map(heroCard).join('')}
+        ${heroes.map((s) => heroCard(s, heroDims[s.slot][0], heroDims[s.slot][1])).join('')}
       </section>
 
       <section class="sub-grid">
-        ${mid.map(subCard).join('')}
+        ${mid.map((s) => subCard(s, subDims[s.slot][0], subDims[s.slot][1])).join('')}
       </section>
 
       <section class="sub-grid">
-        ${bot.map(subCard).join('')}
+        ${bot.map((s) => subCard(s, subDims[s.slot][0], subDims[s.slot][1])).join('')}
       </section>
 
       <section class="lower-band">
         <div class="atlas-side">
           <div class="band-head"><span>WHERE IT HAPPENED</span><span class="band-head-sub">1–11 + dots #12–33</span></div>
           <div class="atlas-frame">
-            ${renderWorldMapSvg(allPins)}
+            <canvas data-art="map" width="668" height="390"></canvas>
           </div>
           <div class="atlas-cap">6 continents · 15 regions · 33 dated stories</div>
           <div class="cert-summary">${certSummary}</div>
@@ -690,10 +707,15 @@ export function buildEditionHtml() {
       </div>
       <div class="legend-bar">
         <div class="leg-group"><strong>VERIFICATION:</strong> ${legendHtml}</div>
-        <span class="leg-note">Original vector editorial illustrations, not photos · All 33 stories verified 6 Dec 2026</span>
+        <span class="leg-note">Original editorial Canvas illustrations, not photos · All 33 stories verified 6 Dec 2026</span>
       </div>
     </footer>
   </div>
+
+  <script>${getCanvasArtScript(JSON.stringify(allPins))}</script>
+  <script>
+    window.__artRendered = window.renderAllEditorialArt();
+  </script>
 </body>
 </html>`;
 }

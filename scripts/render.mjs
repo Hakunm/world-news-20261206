@@ -125,11 +125,11 @@ try {
   // Also save full PNG + 300px thumbnail to auditDir if requested
   if (auditDir) {
     mkdirSync(auditDir, { recursive: true });
-    const fullAuditPng = resolve(auditDir, 'v8-full.png');
+    const fullAuditPng = resolve(auditDir, 'v9-full.png');
     await page.screenshot({ path: fullAuditPng, type: 'png', clip: { x: 0, y: 0, width: 1024, height: 1024 } });
-    copyFileSync(out300, resolve(auditDir, 'v8-300px.png'));
+    copyFileSync(out300, resolve(auditDir, 'v9-300px.png'));
     console.log('Saved audit full  ->', fullAuditPng);
-    console.log('Saved audit 300px ->', resolve(auditDir, 'v8-300px.png'));
+    console.log('Saved audit 300px ->', resolve(auditDir, 'v9-300px.png'));
   }
 
   console.log('Saved 1024px ->', outPng);

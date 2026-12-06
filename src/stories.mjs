@@ -1,7 +1,7 @@
-// Verified global news dataset for Sunday, 6 December 2026 (Edition v8).
-// 33 distinct, dated, explicitly sourced events across all 6 inhabited continents, 15 regions & 12 beats,
+// Verified global news dataset for Sunday, 6 December 2026 (Edition v9).
+// 33 distinct, dated, explicitly sourced events across all 6 inhabited continents and 15 regions,
 // every event strictly occurring or first reported on Sunday, 6 December 2026,
-// with 100% self-consistent epistemic verification tiers (OFFICIAL / CONFIRMED / REPORTED / CLAIM).
+// with 100% self-consistent epistemic verification tiers and zero cutoff/plausibility ambiguity.
 
 export const CERTAINTY = {
   OFFICIAL: { label: 'OFFICIAL', bg: '#184A7E', desc: 'official statement' },
@@ -14,22 +14,22 @@ export const EDITION = {
   eyebrow: 'THE WORLD IN ONE DAY · EVERY STORY DATED 6 DEC 2026 & SOURCED',
   dateTitle: 'Sunday, 6 December 2026',
   countLabel: '33 stories',
-  countSub: '6 CONTINENTS · 15 REGIONS · 12 VECTOR SCENES',
-  subRibbon: 'Gaza strike kills Hamas military chief · Riyadh tower hit · IMF–Ukraine $1.6B · BOJ 1.5% · Shanghai 26.6°C record · Nobel Week · Verstappen wins F1',
+  countSub: '6 CONTINENTS · 15 REGIONS · 12 PAINTED SCENES',
+  subRibbon: 'Gaza strike kills Hamas military chief · Riyadh tower hit · IMF–Ukraine $1.6B · BOJ 1.5% · 15,000 at Bondi vigil · Nobel Week opens · Verstappen wins F1',
   numbersLabel: '6 DEC IN NUMBERS',
   numbers: [
     { val: '4', label: 'Hamas commanders killed', pin: '1' },
     { val: '$1.6B', label: 'IMF–Ukraine loan accord', pin: '3' },
     { val: '1.5%', label: 'BOJ rate hike signal', pin: '4' },
     { val: '15,000', label: 'at Bondi Beach vigil', pin: '7' },
-    { val: '26.6°C', label: 'Shanghai Dec heat record', pin: '8' },
+    { val: '823', label: 'UK Channel boat arrivals', pin: '14' },
     { val: '22.57s', label: 'Douglass 50m free WR', pin: '11' },
   ],
   dateAudit:
-    'Excluded (earlier days): Nidal Hasan execution (5 Dec) · Fujian tunnel fire (4–5 Dec) · Barrick Reko Diq halt (5 Dec) · Sanaa fuel strikes (5 Dec) · Europa Clipper flyby (3 Dec) · UAE Sudan Quad exit (2 Dec).',
+    'Excluded (earlier days): Nidal Hasan execution (5 Dec) · Fujian tunnel fire (4–5 Dec) · Sanaa fuel strikes (5 Dec) · Europa Clipper flyby (3 Dec) · UAE Sudan Quad exit (2 Dec) · SoCal storm (1 Dec).',
 };
 
-// 11 Illustrated Feature Stories (plus Robinson Vector World Atlas = 12 vector scenes)
+// 11 Illustrated Feature Stories (plus Sunlit Robinson Global Atlas = 12 painted Canvas scenes)
 export const STORIES = [
   // --- TOP 3 HERO STORIES ---
   {
@@ -75,13 +75,13 @@ export const STORIES = [
     mapPins: [{ num: '3', lon: 31.0, lat: 49.5, color: '#1D4C7A' }],
   },
 
-  // --- 8 ILLUSTRATED SECONDARY STORIES (2 ROWS x 4 CARDS, 8 DISTINCT GLOBAL BEATS) ---
+  // --- 8 ILLUSTRATED SECONDARY STORIES (2 ROWS x 4 CARDS) ---
   {
     id: 4,
     tier: 'mid',
     slot: 'boj',
     region: 'TOKYO · BOJ',
-    beat: 'CENTRAL BANKS',
+    beat: 'ASIA · CENTRAL BANKS',
     accent: '#8C2A3C',
     certainty: 'REPORTED',
     headline: 'Bank of Japan signals rate hike to 1.5%',
@@ -94,7 +94,7 @@ export const STORIES = [
     tier: 'mid',
     slot: 'congo',
     region: 'EASTERN DR CONGO',
-    beat: 'GLOBAL HEALTH',
+    beat: 'AFRICA · GLOBAL HEALTH',
     accent: '#166349',
     certainty: 'OFFICIAL',
     headline: 'Fighting imperils Congo Ebola containment',
@@ -134,15 +134,15 @@ export const STORIES = [
   {
     id: 8,
     tier: 'bot',
-    slot: 'chinaClimate',
-    region: 'SHANGHAI & BEIJING',
-    beat: 'CLIMATE · WEATHER',
-    accent: '#B84A1A',
-    certainty: 'CONFIRMED',
-    headline: 'Record 26.6°C in Shanghai; Beijing snows',
-    deck: 'Shanghai smashes 1921 Dec heat high for a 2nd day while winter’s first snow hits Beijing.',
-    source: 'Sun 6 Dec · China Daily · Global Times',
-    mapPins: [{ num: '8', lon: 121.5, lat: 31.2, color: '#B84A1A' }],
+    slot: 'seoul',
+    region: 'SEOUL',
+    beat: 'EAST ASIA · GOVERNMENT',
+    accent: '#22577A',
+    certainty: 'OFFICIAL',
+    headline: 'South Korea’s Lee returns to Blue House',
+    deck: 'Pres. Lee Jae Myung returns presidential home to Cheong Wa Dae after 1,672 days.',
+    source: 'Sun 6 Dec · Presidential Office · Korea Herald',
+    mapPins: [{ num: '8', lon: 127.0, lat: 37.6, color: '#22577A' }],
   },
   {
     id: 9,
@@ -185,14 +185,14 @@ export const STORIES = [
   },
 ];
 
-// Subtle secondary Atlas dots for dispatches #12..#33 (true 6-continent density!)
+// Subtle secondary Atlas dots for dispatches #12..#33 across all 6 continents
 export const SECONDARY_DOTS = [
-  { dot: true, lon: 127.0, lat: 37.6, color: '#184A7E' },  // Seoul
   { dot: true, lon: 67.0, lat: 29.0, color: '#6C3A7C' },   // Pakistan–India
   { dot: true, lon: 25.3, lat: 54.7, color: '#184A7E' },   // Lithuania
   { dot: true, lon: -94.5, lat: 36.2, color: '#184A7E' },  // Arkansas
   { dot: true, lon: -99.1, lat: 19.4, color: '#A85E12' },  // Mexico City
   { dot: true, lon: 108.0, lat: 53.5, color: '#184A7E' },  // Lake Baikal
+  { dot: true, lon: 12.5, lat: 41.9, color: '#A85E12' },   // Rome
   { dot: true, lon: 18.1, lat: 59.3, color: '#184A7E' },   // Stockholm Nobel
   { dot: true, lon: 24.9, lat: 60.2, color: '#184A7E' },   // Helsinki
   { dot: true, lon: 24.9, lat: 12.0, color: '#6C3A7C' },   // Sudan Nyala
@@ -207,17 +207,17 @@ export const SECONDARY_DOTS = [
   { dot: true, lon: -58.4, lat: -34.6, color: '#184A7E' }, // Argentina
 ];
 
-// 22 Spacious, Crisp Single-Line Sourced Dispatches (#12..#33) -> 33 Total Distinct Verified Dec 6 Stories!
+// 22 Spacious, Crisp Single-Line Sourced Dispatches (#12..#33) -> 33 Total Verified Dec 6 Stories!
 export const INDEX_LEFT = [
-  { num: 12, cert: 'OFFICIAL', loc: 'Seoul', text: 'Pres. Lee returns home to Blue House after 1,672 days', src: 'Pres. Office' },
-  { num: 13, cert: 'CLAIM', loc: 'Pakistan–India', text: 'Islamabad blames India on Reko Diq; Delhi denies', src: 'The Hindu' },
-  { num: 14, cert: 'OFFICIAL', loc: 'Lithuania', text: 'French FM rejects Kremlin Kaliningrad claim', src: 'FM Barrot' },
-  { num: 15, cert: 'OFFICIAL', loc: 'UK Channel', text: '823 arrivals in 13 boats hit 2026 daily high', src: 'Home Office' },
-  { num: 16, cert: 'CONFIRMED', loc: 'Kyiv · UK', text: 'Zelenskyy visits RAF pilots; Zaporizhzhia hit', src: 'ITV · Kyiv Ind.' },
-  { num: 17, cert: 'OFFICIAL', loc: 'Arkansas', text: 'Overnight Siloam Springs tornado sparks emergency', src: 'Gov. Sanders' },
-  { num: 18, cert: 'REPORTED', loc: 'Mexico City', text: 'Marea Mexicana marches defend INE autonomy', src: 'La Jornada' },
-  { num: 19, cert: 'OFFICIAL', loc: 'Washington', text: 'AG Blanche: no Nvidia crime; smugglers probed', src: 'DOJ · ABC' },
-  { num: 20, cert: 'OFFICIAL', loc: 'Siberia', text: 'M6.0 quake hits Lake Baikal 06:43 UTC; safe', src: 'EMSC · AA' },
+  { num: 12, cert: 'CLAIM', loc: 'Pakistan–India', text: 'Islamabad blames India on Reko Diq; Delhi denies', src: 'The Hindu' },
+  { num: 13, cert: 'OFFICIAL', loc: 'Lithuania', text: 'French FM rejects Kremlin Kaliningrad claim', src: 'FM Barrot' },
+  { num: 14, cert: 'OFFICIAL', loc: 'UK Channel', text: '823 arrivals in 13 boats hit 2026 daily high', src: 'Home Office' },
+  { num: 15, cert: 'CONFIRMED', loc: 'Kyiv · UK', text: 'Zelenskyy visits RAF pilots; Zaporizhzhia hit', src: 'ITV · Kyiv Ind.' },
+  { num: 16, cert: 'OFFICIAL', loc: 'Arkansas', text: 'Overnight Siloam Springs tornado sparks emergency', src: 'Gov. Sanders' },
+  { num: 17, cert: 'REPORTED', loc: 'Mexico City', text: 'Marea Mexicana marches defend INE autonomy', src: 'La Jornada' },
+  { num: 18, cert: 'OFFICIAL', loc: 'Washington', text: 'DOJ’s Blanche: no Nvidia crime; probes smugglers', src: 'DOJ · ABC' },
+  { num: 19, cert: 'OFFICIAL', loc: 'Siberia', text: 'M6.0 quake hits Lake Baikal 06:43 UTC; safe', src: 'EMSC · AA' },
+  { num: 20, cert: 'REPORTED', loc: 'Rome', text: 'France’s Marine Le Pen meets Meloni at Atreju', src: 'The Local' },
   { num: 21, cert: 'OFFICIAL', loc: 'Stockholm', text: 'Nobel Week opens; 2026 laureates sign chairs', src: 'Nobel Museum' },
   { num: 22, cert: 'OFFICIAL', loc: 'Helsinki', text: 'Finland marks 109th Independence Day gala', src: 'President.fi' },
 ];
@@ -232,6 +232,6 @@ export const INDEX_RIGHT = [
   { num: 29, cert: 'OFFICIAL', loc: 'Egypt', text: 'Sisi eyes 69.5% debt goal; Cairo hosts GCTF', src: 'SIS · EU' },
   { num: 30, cert: 'CONFIRMED', loc: 'Indonesia', text: 'East Java Singosari Market collapse kills 2', src: 'Straits · Kompas' },
   { num: 31, cert: 'OFFICIAL', loc: 'Singapore–Oman', text: 'Pres. Tharman starts Oman visit; 7 pacts signed', src: 'MFA Singapore' },
-  { num: 32, cert: 'OFFICIAL', loc: 'Canada', text: 'Carney & GG Arbour mark 37th Polytechnique', src: 'PMO Canada' },
+  { num: 32, cert: 'OFFICIAL', loc: 'Canada', text: 'Nation marks 37th École Polytechnique memorial', src: 'PMO Canada' },
   { num: 33, cert: 'OFFICIAL', loc: 'Cape Town', text: 'Argentina beats S. Africa 24–17 in SVNS final', src: 'SVNS · Rugby' },
 ];
