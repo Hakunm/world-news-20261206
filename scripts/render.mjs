@@ -36,7 +36,8 @@ try {
   await page.evaluate(() => document.fonts.ready);
 
   const audit = await page.evaluate(() => {
-    const renderedCount = window.__artRendered || 0;
+    const artNodes = document.querySelectorAll('svg[data-art], canvas[data-art]');
+    const renderedCount = artNodes.length;
     const sheet = document.querySelector('.page') || document.querySelector('.sheet');
     const sheetRect = sheet.getBoundingClientRect();
     const clips = [];
@@ -65,12 +66,19 @@ try {
     const bottomEl = document.querySelector('.footer-band') || document.querySelector('.ledger-wrap');
     const bottomRect = bottomEl.getBoundingClientRect();
     const aspects = [];
-    for (const c of document.querySelectorAll('canvas[data-art]')) {
+    for (const c of artNodes) {
       const r = c.getBoundingClientRect();
+      let natRatio = r.width / r.height;
+      if (c.tagName.toLowerCase() === 'svg') {
+        const vb = (c.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+        if (vb.length === 4 && vb[3] > 0) natRatio = vb[2] / vb[3];
+      } else if (c.height > 0) {
+        natRatio = c.width / c.height;
+      }
       aspects.push({
         slot: c.getAttribute('data-art'),
         css: `${Math.round(r.width)}x${Math.round(r.height)}`,
-        ratioDiffPct: Math.round(Math.abs((c.width / c.height) / (r.width / r.height) - 1) * 100),
+        ratioDiffPct: Math.round(Math.abs(natRatio / (r.width / r.height) - 1) * 100),
       });
     }
     return {
@@ -117,11 +125,11 @@ try {
   // Also save full PNG + 300px thumbnail to auditDir if requested
   if (auditDir) {
     mkdirSync(auditDir, { recursive: true });
-    const fullAuditPng = resolve(auditDir, 'v7-full.png');
+    const fullAuditPng = resolve(auditDir, 'v8-full.png');
     await page.screenshot({ path: fullAuditPng, type: 'png', clip: { x: 0, y: 0, width: 1024, height: 1024 } });
-    copyFileSync(out300, resolve(auditDir, 'v7-300px.png'));
+    copyFileSync(out300, resolve(auditDir, 'v8-300px.png'));
     console.log('Saved audit full  ->', fullAuditPng);
-    console.log('Saved audit 300px ->', resolve(auditDir, 'v7-300px.png'));
+    console.log('Saved audit 300px ->', resolve(auditDir, 'v8-300px.png'));
   }
 
   console.log('Saved 1024px ->', outPng);

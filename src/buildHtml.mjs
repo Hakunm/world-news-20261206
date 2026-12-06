@@ -1,8 +1,8 @@
-// Builds the 1024x1024 V6 Date-First Collector's World Edition for Sunday, 6 December 2026:
-// Monumental date masthead + Day-in-Numbers KPI strip + 3 Hero Feature Cards + 2x4 Illustrated Cards
-// + Bottom Sunlit Robinson Atlas & 20-story single-line sourced index + Single-Day Audit & Certainty Legend.
+// Builds the 1024x1024 V8 Date-First Vector Editorial World Edition for Sunday, 6 December 2026:
+// Monumental date masthead + 6-domain KPI strip + 3 unobstructed Vector Hero Cards + 2x4 Vector Secondary Cards
+// + Robinson Vector World Atlas & 22 spacious single-line sourced dispatches + Single-Day Date Audit & Legend.
 import { EDITION, CERTAINTY, STORIES, SECONDARY_DOTS, INDEX_LEFT, INDEX_RIGHT } from './stories.mjs';
-import { getCanvasArtScript } from './canvasArt.mjs';
+import { renderSceneSvg, renderWorldMapSvg } from './svgArt.mjs';
 
 function esc(s) {
   return String(s)
@@ -17,19 +17,15 @@ function certPill(certKey) {
   return `<span class="cert-pill" style="background:${c.bg}">${esc(c.label)}</span>`;
 }
 
-function heroCard(story, canvasW, canvasH) {
+function heroCard(story) {
   return `
-    <article class="hero-card">
+    <article class="hero-card" style="border-top:2.5px solid ${story.accent}">
+      <div class="card-head">
+        <span class="card-loc"><span class="num-dot" style="background:${story.accent}">${story.id}</span>${esc(story.region)}</span>
+        ${certPill(story.certainty)}
+      </div>
       <div class="art-wrap hero-art">
-        <canvas data-art="${story.slot}" width="${canvasW}" height="${canvasH}"></canvas>
-        <div class="art-top-badge">
-          <span class="num-dot" style="background:${story.accent}">${story.id}</span>
-          <span>${esc(story.region)}</span>
-        </div>
-        <div class="art-bot-bar">
-          ${certPill(story.certainty)}
-          <span class="art-tag">${esc(story.bannerTag)}</span>
-        </div>
+        ${renderSceneSvg(story.slot)}
       </div>
       <div class="hero-body">
         <div class="beat-line" style="color:${story.accent}">${esc(story.beat)}</div>
@@ -41,19 +37,15 @@ function heroCard(story, canvasW, canvasH) {
     </article>`;
 }
 
-function subCard(story, canvasW, canvasH) {
+function subCard(story) {
   return `
-    <article class="sub-card">
+    <article class="sub-card" style="border-top:2.5px solid ${story.accent}">
+      <div class="card-head small">
+        <span class="card-loc"><span class="num-dot small" style="background:${story.accent}">${story.id}</span>${esc(story.region)}</span>
+        ${certPill(story.certainty)}
+      </div>
       <div class="art-wrap sub-art">
-        <canvas data-art="${story.slot}" width="${canvasW}" height="${canvasH}"></canvas>
-        <div class="art-top-badge small">
-          <span class="num-dot small" style="background:${story.accent}">${story.id}</span>
-          <span>${esc(story.region)}</span>
-        </div>
-        <div class="art-bot-bar small">
-          ${certPill(story.certainty)}
-          <span class="art-tag">${esc(story.bannerTag)}</span>
-        </div>
+        ${renderSceneSvg(story.slot)}
       </div>
       <div class="sub-body">
         <h3 class="headline">${esc(story.headline)}</h3>
@@ -79,22 +71,6 @@ export function buildEditionHtml() {
   }
   for (const d of SECONDARY_DOTS) allPins.push(d);
 
-  const heroDims = {
-    hero: [994, 344],
-    gulf: [994, 344],
-    ukraine: [870, 300],
-  };
-  const subDims = {
-    boj: [966, 300],
-    congo: [772, 240],
-    americas: [772, 240],
-    bondi: [772, 240],
-    seoul: [772, 240],
-    transnet: [772, 240],
-    ai: [772, 240],
-    sport: [772, 240],
-  };
-
   const numbersHtml = EDITION.numbers
     .map(
       (n) => `
@@ -112,22 +88,17 @@ export function buildEditionHtml() {
     )
     .join('');
 
-  // Programmatically compute exact verification counts across all 39 stories (zero drift possible!)
+  // Programmatic verification mix summary (100% exact by construction)
   const allCerts = [
     ...STORIES.map((s) => s.certainty),
     ...INDEX_LEFT.map((i) => i.cert),
     ...INDEX_RIGHT.map((i) => i.cert),
   ];
-  const certTotals = Object.keys(CERTAINTY).map((k) => ({
-    key: k,
-    ...CERTAINTY[k],
-    count: allCerts.filter((x) => x === k).length,
-  }));
-  const totalStories = allCerts.length;
-  const certBarsHtml = certTotals
-    .map((c) => {
-      const pct = Math.round((c.count / totalStories) * 100);
-      return `<div class="cb-row"><span class="cb-lbl">${esc(c.label)}</span><div class="cb-track"><div class="cb-fill" style="width:${pct}%;background:${c.bg}"></div></div><span class="cb-cnt">${c.count}</span></div>`;
+  const certSummary = Object.keys(CERTAINTY)
+    .map((k) => {
+      const n = allCerts.filter((x) => x === k).length;
+      const lbl = k[0] + k.slice(1).toLowerCase();
+      return `<span class="cs-chip"><span class="cs-dot" style="background:${CERTAINTY[k].bg}"></span>${n} ${lbl}</span>`;
     })
     .join('');
 
@@ -153,14 +124,14 @@ export function buildEditionHtml() {
     height: 1024px;
     display: flex;
     flex-direction: column;
-    background: #F7F3E9;
+    background: #F8F4EB;
   }
 
   /* BAND 0: MONUMENTAL DATE-FIRST MASTHEAD */
   .mast {
-    background: linear-gradient(180deg, #101E34 0%, #172B47 100%);
+    background: linear-gradient(180deg, #0E1D34 0%, #172C49 100%);
     color: #FCF9F0;
-    padding: 7px 14px 6px 14px;
+    padding: 6px 14px 5px 14px;
     border-bottom: 3px solid #B82920;
   }
   .mast-main {
@@ -171,7 +142,7 @@ export function buildEditionHtml() {
   }
   .mast-eyebrow {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10.5px;
+    font-size: 10.4px;
     font-weight: 700;
     letter-spacing: 1.25px;
     color: #F4C96B;
@@ -180,9 +151,9 @@ export function buildEditionHtml() {
   }
   .mast-date {
     font-family: "Sitka Banner", Georgia, serif;
-    font-size: 46px;
+    font-size: 47px;
     font-weight: 700;
-    line-height: 0.94;
+    line-height: 0.93;
     letter-spacing: 0.4px;
     color: #FFFFFF;
   }
@@ -192,26 +163,26 @@ export function buildEditionHtml() {
   }
   .mast-count {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 27px;
+    font-size: 28px;
     font-weight: 700;
     line-height: 1;
     color: #F8D378;
   }
   .mast-count-sub {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10.2px;
+    font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.75px;
+    letter-spacing: 0.7px;
     color: #CBD9E8;
     margin-top: 2px;
     text-transform: uppercase;
   }
   .mast-ribbon {
-    margin-top: 4px;
-    padding-top: 4px;
+    margin-top: 3.5px;
+    padding-top: 3.5px;
     border-top: 1px solid rgba(255,255,255,0.16);
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 11.4px;
+    font-size: 11.2px;
     font-weight: 600;
     color: #E7EFF7;
     white-space: nowrap;
@@ -224,7 +195,6 @@ export function buildEditionHtml() {
     grid-template-columns: 82px repeat(6, 1fr);
     align-items: stretch;
     background: #FFFFFF;
-    border-bottom: 1.5px solid #242D3C;
     margin: 5px 12px 5px 12px;
     border: 1px solid #C8BEA8;
     border-radius: 2px;
@@ -236,13 +206,13 @@ export function buildEditionHtml() {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
     font-size: 11px;
     font-weight: 700;
-    line-height: 1.12;
+    line-height: 1.1;
     letter-spacing: 0.5px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 4px 6px;
+    padding: 3px 6px;
   }
   .num-cell {
     padding: 3px 8px;
@@ -258,10 +228,10 @@ export function buildEditionHtml() {
   }
   .num-val {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 22px;
+    font-size: 22.5px;
     font-weight: 700;
     line-height: 1.0;
-    color: #111824;
+    color: #101622;
   }
   .num-ref {
     display: inline-flex;
@@ -270,7 +240,7 @@ export function buildEditionHtml() {
     width: 15px;
     height: 15px;
     border-radius: 50%;
-    background: #1C2B42;
+    background: #1B2B44;
     color: #FFF9EE;
     font-family: "Bahnschrift", Arial, sans-serif;
     font-size: 9px;
@@ -280,7 +250,7 @@ export function buildEditionHtml() {
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 9.8px;
     line-height: 1.15;
-    color: #3B4452;
+    color: #36404F;
     white-space: nowrap;
   }
 
@@ -289,9 +259,67 @@ export function buildEditionHtml() {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding: 0 12px 4px 12px;
+    gap: 5.5px;
+    padding: 0 12px 4.5px 12px;
     min-height: 0;
+  }
+
+  /* UNOBSTRUCTED EDITORIAL CARD HEADER BAR (ZERO BARS OVER ARTWORK!) */
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 2.5px 6px;
+    background: #F6F1E4;
+    border-bottom: 1px solid #DDD3BC;
+  }
+  .card-head.small {
+    padding: 2px 5px;
+  }
+  .card-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+    font-size: 9.8px;
+    font-weight: 700;
+    letter-spacing: 0.45px;
+    color: #172232;
+    white-space: nowrap;
+  }
+  .card-head.small .card-loc {
+    font-size: 9.1px;
+    gap: 3.5px;
+  }
+  .num-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14.5px;
+    height: 14.5px;
+    border-radius: 50%;
+    color: #FFFDF8;
+    font-size: 9.2px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .num-dot.small {
+    width: 13px;
+    height: 13px;
+    font-size: 8.5px;
+  }
+  .cert-pill {
+    display: inline-block;
+    color: #FFFDF8;
+    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+    font-size: 8.3px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 1.5px 4.5px;
+    border-radius: 2px;
+    line-height: 1.05;
+    flex-shrink: 0;
   }
 
   /* BAND 2: 3 COMMANDING HERO CARDS */
@@ -309,90 +337,17 @@ export function buildEditionHtml() {
     flex-direction: column;
   }
   .art-wrap {
-    position: relative;
     width: 100%;
     overflow: hidden;
+    border-bottom: 1px solid #D4CBB4;
     background: #142238;
   }
-  .hero-art { height: 112px; }
-  .sub-art { height: 76px; }
-  .art-wrap canvas {
+  .hero-art { height: 104px; }
+  .sub-art { height: 71px; }
+  .art-wrap svg {
     display: block;
     width: 100%;
     height: 100%;
-  }
-  .art-top-badge {
-    position: absolute;
-    top: 4px;
-    left: 5px;
-    background: rgba(14,22,36,0.88);
-    color: #FAF6EC;
-    padding: 2px 6px 2px 3px;
-    border-radius: 10px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.45px;
-  }
-  .art-top-badge.small {
-    top: 3px;
-    left: 4px;
-    font-size: 9.2px;
-    padding: 1.5px 5px 1.5px 2.5px;
-  }
-  .num-dot {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    color: #FFFDF8;
-    font-size: 9.5px;
-    font-weight: 700;
-  }
-  .num-dot.small {
-    width: 13.5px;
-    height: 13.5px;
-    font-size: 8.8px;
-  }
-  .art-bot-bar {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(12,20,34,0.88);
-    padding: 2.5px 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .art-bot-bar.small {
-    padding: 2px 5px;
-  }
-  .cert-pill {
-    display: inline-block;
-    color: #FFFDF8;
-    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 8.6px;
-    font-weight: 700;
-    letter-spacing: 0.55px;
-    padding: 1.5px 4.5px;
-    border-radius: 2px;
-    line-height: 1.05;
-    flex-shrink: 0;
-  }
-  .art-tag {
-    color: #F8D47C;
-    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 9.4px;
-    font-weight: 700;
-    letter-spacing: 0.45px;
-    white-space: nowrap;
   }
 
   .hero-body {
@@ -404,14 +359,14 @@ export function buildEditionHtml() {
   }
   .beat-line {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 9.2px;
+    font-size: 9.1px;
     font-weight: 700;
     letter-spacing: 0.65px;
     text-transform: uppercase;
   }
   .hero-body .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 16px;
+    font-size: 16.4px;
     font-weight: 700;
     line-height: 1.08;
     color: #10151F;
@@ -419,15 +374,15 @@ export function buildEditionHtml() {
   .hero-body .deck {
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 10.3px;
-    line-height: 1.21;
+    line-height: 1.2;
     color: #242C38;
   }
   .hero-body .why {
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 9.9px;
-    line-height: 1.19;
+    line-height: 1.18;
     color: #192230;
-    background: #F4EFE3;
+    background: #F5F0E3;
     border-left: 2.5px solid #B82920;
     padding: 2px 5px;
     margin-top: 1px;
@@ -435,12 +390,12 @@ export function buildEditionHtml() {
   .hero-body .why strong {
     color: #9E2018;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 9.5px;
+    font-size: 9.3px;
     letter-spacing: 0.4px;
   }
   .src-line {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.2px;
+    font-size: 9.1px;
     color: #5C6573;
     margin-top: auto;
     padding-top: 1px;
@@ -469,7 +424,7 @@ export function buildEditionHtml() {
   }
   .sub-body .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 13.4px;
+    font-size: 13.7px;
     font-weight: 700;
     line-height: 1.08;
     color: #10151F;
@@ -481,7 +436,7 @@ export function buildEditionHtml() {
     color: #27303C;
   }
 
-  /* BAND 4: BOTTOM ATLAS + 28-STORY SOURCED SINGLE-LINE INDEX */
+  /* BAND 4: ROBINSON VECTOR WORLD ATLAS + 22 SPACIOUS SINGLE-LINE DISPATCHES */
   .lower-band {
     display: grid;
     grid-template-columns: 226px 1fr;
@@ -489,14 +444,14 @@ export function buildEditionHtml() {
     background: #FFFFFF;
     border: 1px solid #C6BCA4;
     border-radius: 3px;
-    padding: 4px 7px;
+    padding: 4.5px 7px;
     flex: 1;
     min-height: 0;
   }
   .atlas-side {
     display: flex;
     flex-direction: column;
-    gap: 2.5px;
+    gap: 3px;
     border-right: 1px solid #D8CEB8;
     padding-right: 7px;
   }
@@ -519,122 +474,101 @@ export function buildEditionHtml() {
     font-weight: 600;
   }
   .atlas-frame {
-    flex: 0 0 132px;
-    height: 132px;
+    flex: 0 0 128px;
+    height: 128px;
     border: 1px solid #8DA6BA;
     border-radius: 2px;
     overflow: hidden;
-    background: #C4DFEE;
+    background: #C5E0EE;
   }
-  .atlas-frame canvas {
+  .atlas-frame svg {
     display: block;
     width: 100%;
     height: 100%;
   }
   .atlas-cap {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 8.6px;
+    font-size: 8.7px;
     font-weight: 600;
     letter-spacing: 0.3px;
-    color: #525B6B;
+    color: #485262;
     text-align: center;
-    line-height: 1.15;
     text-transform: uppercase;
   }
-  .cert-box {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2.5px;
+  .cert-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 6px;
     background: #F8F4EA;
-    border: 1px solid #D8CEB8;
+    border: 1px solid #DCD2BC;
     border-radius: 2px;
-    padding: 4px 6px;
-  }
-  .cert-box-head {
+    padding: 3px 6px;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
     font-size: 8.6px;
     font-weight: 700;
-    letter-spacing: 0.5px;
-    color: #3B4454;
-    text-transform: uppercase;
-    display: flex;
-    justify-content: space-between;
+    color: #252E3C;
   }
-  .cb-row {
-    display: grid;
-    grid-template-columns: 52px 1fr 16px;
+  .cs-chip {
+    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 8.5px;
-    font-weight: 700;
-    color: #242C38;
+    gap: 3.5px;
+    white-space: nowrap;
   }
-  .cb-track {
-    height: 6.5px;
-    background: #E5DEC9;
-    border-radius: 1.5px;
-    overflow: hidden;
-  }
-  .cb-fill {
-    height: 100%;
-    border-radius: 1.5px;
-  }
-  .cb-cnt {
-    text-align: right;
-    color: #141922;
+  .cs-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 1.2px;
+    flex-shrink: 0;
   }
   .index-side {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 2.5px;
     min-width: 0;
   }
   .index-cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 7px;
+    gap: 8px;
     flex: 1;
   }
   .idx-col {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.5px;
+    gap: 1px;
     min-width: 0;
   }
   .idx-row {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 8.85px;
-    line-height: 1.15;
-    letter-spacing: -0.08px;
-    color: #1E2530;
+    font-size: 9.25px;
+    line-height: 1.22;
+    letter-spacing: -0.06px;
+    color: #1D2430;
     white-space: nowrap;
     overflow: hidden;
   }
   .idx-sq {
     display: inline-block;
-    width: 5.5px;
-    height: 5.5px;
+    width: 6px;
+    height: 6px;
     border-radius: 1px;
-    margin-right: 2.5px;
+    margin-right: 3px;
     vertical-align: 0.5px;
   }
   .idx-num {
     font-family: "Bahnschrift", Arial, sans-serif;
     font-weight: 700;
     color: #184A7E;
-    margin-right: 2px;
+    margin-right: 2.5px;
   }
   .idx-loc {
-    color: #111620;
+    color: #101620;
     font-weight: 700;
   }
   .idx-src {
     color: #5C6573;
-    font-size: 8.45px;
+    font-size: 8.75px;
   }
 
   /* BAND 5: DATE AUDIT + VERIFICATION LEGEND FOOTER */
@@ -720,31 +654,28 @@ export function buildEditionHtml() {
 
     <main class="body">
       <section class="hero-grid">
-        ${heroes.map((s) => heroCard(s, heroDims[s.slot][0], heroDims[s.slot][1])).join('')}
+        ${heroes.map(heroCard).join('')}
       </section>
 
       <section class="sub-grid">
-        ${mid.map((s) => subCard(s, subDims[s.slot][0], subDims[s.slot][1])).join('')}
+        ${mid.map(subCard).join('')}
       </section>
 
       <section class="sub-grid">
-        ${bot.map((s) => subCard(s, subDims[s.slot][0], subDims[s.slot][1])).join('')}
+        ${bot.map(subCard).join('')}
       </section>
 
       <section class="lower-band">
         <div class="atlas-side">
-          <div class="band-head"><span>WHERE IT HAPPENED</span><span class="band-head-sub">1–11 + dots #12–39</span></div>
+          <div class="band-head"><span>WHERE IT HAPPENED</span><span class="band-head-sub">1–11 + dots #12–33</span></div>
           <div class="atlas-frame">
-            <canvas data-art="map" width="638" height="390"></canvas>
+            ${renderWorldMapSvg(allPins)}
           </div>
-          <div class="atlas-cap">6 continents · 15 regions · 39 dated stories</div>
-          <div class="cert-box">
-            <div class="cert-box-head"><span>SOURCE VERIFICATION MIX</span><span>n = ${totalStories}</span></div>
-            ${certBarsHtml}
-          </div>
+          <div class="atlas-cap">6 continents · 15 regions · 33 dated stories</div>
+          <div class="cert-summary">${certSummary}</div>
         </div>
         <div class="index-side">
-          <div class="band-head"><span>ALSO ON SUNDAY 6 DECEMBER</span><span class="band-head-sub">28 more dated & sourced dispatches · square = verification tier</span></div>
+          <div class="band-head"><span>ALSO ON SUNDAY 6 DECEMBER</span><span class="band-head-sub">22 more dated & sourced dispatches · square = verification tier</span></div>
           <div class="index-cols">
             <div class="idx-col">${INDEX_LEFT.map(indexRow).join('')}</div>
             <div class="idx-col">${INDEX_RIGHT.map(indexRow).join('')}</div>
@@ -759,15 +690,10 @@ export function buildEditionHtml() {
       </div>
       <div class="legend-bar">
         <div class="leg-group"><strong>VERIFICATION:</strong> ${legendHtml}</div>
-        <span class="leg-note">Original Canvas drawings, not photos · All 39 stories verified 6 Dec 2026</span>
+        <span class="leg-note">Original vector editorial illustrations, not photos · All 33 stories verified 6 Dec 2026</span>
       </div>
     </footer>
   </div>
-
-  <script>${getCanvasArtScript(JSON.stringify(allPins))}</script>
-  <script>
-    window.__artRendered = window.renderAllEditorialArt();
-  </script>
 </body>
 </html>`;
 }
