@@ -1,4 +1,4 @@
-// Verified global news dataset for Sunday, 6 December 2026 (Edition v9).
+// Verified global news dataset for Sunday, 6 December 2026 (Edition v11).
 // 33 distinct, dated, explicitly sourced events across all 6 inhabited continents and 15 regions,
 // every event strictly occurring or first reported on Sunday, 6 December 2026,
 // with 100% self-consistent epistemic verification tiers and zero cutoff/plausibility ambiguity.
@@ -42,7 +42,7 @@ export const STORIES = [
     certainty: 'CONFIRMED',
     headline: 'Israeli strike kills Hamas military chief on coalition deadline',
     deck: 'Pre-dawn Gaza City airstrike kills al-Qassam wing head Nafiz Sobaih & 3 senior figures. In Israel, six MKs join Gadi Eisenkot’s Yashar party before his midnight coalition deadline.',
-    why: 'Escalates Gaza fighting on the exact day Israel’s opposition tries to unseat Netanyahu.',
+    why: 'Escalates Gaza fighting on Israel’s midnight coalition deadline.',
     source: 'Sun 6 Dec · AP · IDF · Hamas · Xinhua',
     mapPins: [{ num: '1', lon: 34.8, lat: 31.5, color: '#B42820' }],
   },

@@ -1,6 +1,6 @@
-// Builds the 1024x1024 V10 Asymmetric Broadsheet Masterpiece for Sunday, 6 December 2026:
-// Monumental date masthead + 6-KPI bar + Commanding 56% Lead Story Centerpiece & 2 Tall Co-Leads
-// + 2x4 Painterly Secondary Gallery + Sunlit Robinson Atlas & 22 Spacious Dispatches + Date Audit.
+// Builds the 1024x1024 V11 Pulitzer-Grade Asymmetric Broadsheet for Sunday, 6 December 2026:
+// Monumental date masthead + Accent-Coded 6-KPI Bar + Commanding Lead Story Centerpiece & Wider Co-Leads
+// + Taller 2x4 Painterly Gallery + Sunlit Robinson Atlas with Verification Bar & 22 Dispatches + Date Audit.
 import { EDITION, CERTAINTY, STORIES, SECONDARY_DOTS, INDEX_LEFT, INDEX_RIGHT } from './stories.mjs';
 import { getCanvasArtScript } from './canvasArt.mjs';
 
@@ -19,7 +19,7 @@ function certPill(certKey) {
 
 function leadCard(story, canvasW, canvasH) {
   return `
-    <article class="lead-card" style="border-top:3px solid ${story.accent}">
+    <article class="lead-card" style="border-top:3.5px solid ${story.accent}">
       <div class="card-head lead-head">
         <span class="card-loc"><span class="num-dot" style="background:${story.accent}">${story.id}</span>${esc(story.region)} <span class="lead-tag">· TOP STORY</span></span>
         ${certPill(story.certainty)}
@@ -96,35 +96,40 @@ export function buildEditionHtml() {
   }
   for (const d of SECONDARY_DOTS) allPins.push(d);
 
-  // Exact 1:1 aspect-matched 2x-3x SSAA canvas dimensions (zero distortion!)
-  // lead CSS: ~558x120 -> aspect 4.65? No, make lead art ~558x136 (4.10) -> [1410, 344]
-  // colead CSS: ~172x106 (1.62) -> gulf [558, 344], ukraine [486, 300]
-  // sub CSS: 243x72 (3.375) -> boj [1012, 300], others [810, 240]
+  // Exact 1:1 aspect-matched 2.4x–3.25x SSAA canvas dimensions (0% distortion on all 12!)
   const heroDims = {
-    hero: [1306, 344],
-    gulf: [534, 344],
-    ukraine: [466, 300],
+    hero: [1344, 370],
+    gulf: [548, 324],
+    ukraine: [548, 324],
   };
   const subDims = {
-    boj: [1042, 300],
-    congo: [834, 240],
-    americas: [834, 240],
-    bondi: [834, 240],
-    seoul: [834, 240],
-    transnet: [834, 240],
-    ai: [834, 240],
-    sport: [834, 240],
+    boj: [790, 260],
+    congo: [790, 260],
+    americas: [790, 260],
+    bondi: [790, 260],
+    seoul: [790, 260],
+    transnet: [790, 260],
+    ai: [790, 260],
+    sport: [790, 260],
   };
 
+  // Match KPI cell accent color to the referenced story (or navy for dispatch #14)
+  const storyAccentById = new Map(STORIES.map((s) => [String(s.id), s.accent]));
   const numbersHtml = EDITION.numbers
-    .map(
-      (n) => `
-      <div class="num-cell">
-        <div class="num-top"><span class="num-val">${esc(n.val)}</span><span class="num-ref">${esc(n.pin)}</span></div>
+    .map((n) => {
+      const col = storyAccentById.get(String(n.pin)) || '#184A7E';
+      return `
+      <div class="num-cell" style="border-top:2.5px solid ${col}">
+        <div class="num-top"><span class="num-val">${esc(n.val)}</span><span class="num-ref" style="background:${col}">${esc(n.pin)}</span></div>
         <div class="num-lbl">${esc(n.label)}</div>
-      </div>`
-    )
+      </div>`;
+    })
     .join('');
+
+  const ribbonParts = EDITION.subRibbon
+    .split(' · ')
+    .map((item) => `<span>${esc(item)}</span>`)
+    .join('<span class="rib-sep">◆</span>');
 
   const legendHtml = Object.values(CERTAINTY)
     .map(
@@ -138,12 +143,20 @@ export function buildEditionHtml() {
     ...INDEX_LEFT.map((i) => i.cert),
     ...INDEX_RIGHT.map((i) => i.cert),
   ];
-  const certSummary = Object.keys(CERTAINTY)
-    .map((k) => {
-      const n = allCerts.filter((x) => x === k).length;
-      const lbl = k[0] + k.slice(1).toLowerCase();
-      return `<span class="cs-chip"><span class="cs-dot" style="background:${CERTAINTY[k].bg}"></span>${n} ${lbl}</span>`;
-    })
+  const certCounts = Object.keys(CERTAINTY).map((k) => ({
+    key: k,
+    bg: CERTAINTY[k].bg,
+    label: k[0] + k.slice(1).toLowerCase(),
+    n: allCerts.filter((x) => x === k).length,
+  }));
+  const certBarSegs = certCounts
+    .map((c) => `<span style="flex:${c.n};background:${c.bg}"></span>`)
+    .join('');
+  const certSummary = certCounts
+    .map(
+      (c) =>
+        `<span class="cs-chip"><span class="cs-dot" style="background:${c.bg}"></span>${c.n} ${c.label}</span>`
+    )
     .join('');
 
   return `<!DOCTYPE html>
@@ -157,8 +170,8 @@ export function buildEditionHtml() {
     width: 1024px;
     height: 1024px;
     overflow: hidden;
-    background: #F6F2E8;
-    color: #141922;
+    background: #F6F1E6;
+    color: #131922;
     -webkit-font-smoothing: antialiased;
     text-rendering: geometricPrecision;
   }
@@ -168,12 +181,12 @@ export function buildEditionHtml() {
     height: 1024px;
     display: flex;
     flex-direction: column;
-    background: #F8F4EB;
+    background: #F8F3E8;
   }
 
-  /* BAND 0: MONUMENTAL DATE-FIRST MASTHEAD */
+  /* BAND 0: MONUMENTAL DATE-FIRST BROADSHEET MASTHEAD */
   .mast {
-    background: linear-gradient(180deg, #0E1D34 0%, #172C49 100%);
+    background: linear-gradient(180deg, #0B192E 0%, #152B49 100%);
     color: #FCF9F0;
     padding: 6px 14px 5px 14px;
     border-bottom: 3px solid #B82920;
@@ -186,19 +199,19 @@ export function buildEditionHtml() {
   }
   .mast-eyebrow {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10.4px;
+    font-size: 10.2px;
     font-weight: 700;
-    letter-spacing: 1.25px;
-    color: #F4C96B;
+    letter-spacing: 1.35px;
+    color: #F6CC6E;
     text-transform: uppercase;
     margin-bottom: 1px;
   }
   .mast-date {
     font-family: "Sitka Banner", Georgia, serif;
-    font-size: 47px;
+    font-size: 48px;
     font-weight: 700;
-    line-height: 0.93;
-    letter-spacing: 0.4px;
+    line-height: 0.91;
+    letter-spacing: 0.25px;
     color: #FFFFFF;
   }
   .mast-right {
@@ -207,51 +220,60 @@ export function buildEditionHtml() {
   }
   .mast-count {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 28px;
+    font-size: 29px;
     font-weight: 700;
-    line-height: 1;
-    color: #F8D378;
+    line-height: 0.98;
+    color: #FAD67A;
   }
   .mast-count-sub {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10px;
+    font-size: 9.8px;
     font-weight: 600;
     letter-spacing: 0.7px;
-    color: #CBD9E8;
+    color: #D0DFEE;
     margin-top: 2px;
     text-transform: uppercase;
   }
   .mast-ribbon {
     margin-top: 3.5px;
     padding-top: 3.5px;
-    border-top: 1px solid rgba(255,255,255,0.16);
+    border-top: 1px solid rgba(244,201,107,0.30);
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 11.2px;
+    font-size: 11px;
     font-weight: 600;
-    color: #E7EFF7;
+    color: #EAF2FA;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     white-space: nowrap;
     overflow: hidden;
   }
+  .rib-sep {
+    color: #F4C96B;
+    font-size: 7.5px;
+    opacity: 0.85;
+  }
 
-  /* BAND 1: 6 DECEMBER IN NUMBERS KPI BAR */
+  /* BAND 1: ACCENT-CODED 6 DECEMBER IN NUMBERS KPI BAR */
   .numbers-bar {
     display: grid;
     grid-template-columns: 82px repeat(6, 1fr);
     align-items: stretch;
     background: #FFFFFF;
-    margin: 5px 12px 5px 12px;
-    border: 1px solid #C8BEA8;
-    border-radius: 2px;
+    margin: 4.5px 12px 4.5px 12px;
+    border: 1px solid #C6BCA4;
+    border-radius: 2.5px;
     overflow: hidden;
+    box-shadow: 0 1px 2px rgba(14,24,42,0.06);
   }
   .num-title {
-    background: #B82920;
-    color: #FCF8EE;
+    background: linear-gradient(180deg, #C22C22 0%, #9E2018 100%);
+    color: #FFFBF0;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
     font-size: 11px;
     font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: 0.5px;
+    line-height: 1.08;
+    letter-spacing: 0.55px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -259,43 +281,49 @@ export function buildEditionHtml() {
     padding: 3px 6px;
   }
   .num-cell {
-    padding: 3px 8px;
-    border-left: 1px solid #DDD4C0;
+    padding: 2.5px 7px 3px 7px;
+    border-left: 1px solid #DFD6C2;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    background: #FFFFFF;
   }
   .num-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 4px;
   }
   .num-val {
-    font-family: "Sitka Display", Georgia, serif;
-    font-size: 22.5px;
+    font-family: "Georgia", "Sitka Display", serif;
+    font-size: 21px;
     font-weight: 700;
-    line-height: 1.0;
-    color: #101622;
+    line-height: 1.02;
+    letter-spacing: -0.35px;
+    color: #0D1420;
+    font-variant-numeric: lining-nums;
   }
   .num-ref {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: #1B2B44;
-    color: #FFF9EE;
+    color: #FFFDF8;
     font-family: "Bahnschrift", Arial, sans-serif;
-    font-size: 9px;
+    font-size: 8.6px;
     font-weight: 700;
+    flex-shrink: 0;
   }
   .num-lbl {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.8px;
+    font-size: 9.7px;
+    font-weight: 600;
     line-height: 1.15;
-    color: #36404F;
+    color: #2B3544;
     white-space: nowrap;
+    margin-top: 1px;
   }
 
   /* CONTENT BODY */
@@ -303,8 +331,8 @@ export function buildEditionHtml() {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 5.5px;
-    padding: 0 12px 4.5px 12px;
+    gap: 5px;
+    padding: 0 12px 4px 12px;
     min-height: 0;
   }
 
@@ -314,12 +342,12 @@ export function buildEditionHtml() {
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    padding: 2.5px 7px;
-    background: #F6F1E4;
+    padding: 2px 7px;
+    background: #F5EFE2;
     border-bottom: 1px solid #DDD3BC;
   }
   .card-head.small {
-    padding: 2px 5px;
+    padding: 1.8px 5px;
   }
   .card-loc {
     display: inline-flex;
@@ -329,7 +357,7 @@ export function buildEditionHtml() {
     font-size: 9.8px;
     font-weight: 700;
     letter-spacing: 0.45px;
-    color: #172232;
+    color: #162130;
     white-space: nowrap;
   }
   .lead-tag {
@@ -337,7 +365,7 @@ export function buildEditionHtml() {
     font-weight: 700;
   }
   .card-head.small .card-loc {
-    font-size: 9.1px;
+    font-size: 9px;
     gap: 3.5px;
   }
   .num-dot {
@@ -361,40 +389,42 @@ export function buildEditionHtml() {
     display: inline-block;
     color: #FFFDF8;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 8.3px;
+    font-size: 8.1px;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.48px;
     padding: 1.5px 4.5px;
     border-radius: 2px;
-    line-height: 1.05;
+    line-height: 1.04;
     flex-shrink: 0;
   }
 
-  /* BAND 2: ASYMMETRIC COMMANDING BROADSHEET HERO STAGE (56% LEAD + 44% STACKED CO-LEADS) */
+  /* BAND 2: ASYMMETRIC COMMANDING BROADSHEET HERO STAGE */
   .hero-stage {
     display: grid;
-    grid-template-columns: 560px 1fr;
+    grid-template-columns: 554px 1fr;
     gap: 7px;
-    height: 266px;
+    height: 274px;
   }
   .lead-card {
     background: #FFFFFF;
-    border: 1px solid #C6BCA4;
+    border: 1px solid #C4B9A0;
     border-radius: 3px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 1px 2px rgba(14,24,42,0.06);
   }
   .lead-title-wrap {
-    padding: 4.5px 8px 3.5px 8px;
+    padding: 4px 8px 3px 8px;
     background: #FFFFFF;
   }
   .lead-headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 19.6px;
+    font-size: 20.6px;
     font-weight: 700;
-    line-height: 1.06;
-    color: #0F141E;
+    line-height: 1.05;
+    letter-spacing: -0.2px;
+    color: #0B111C;
     white-space: nowrap;
   }
   .art-wrap {
@@ -403,7 +433,7 @@ export function buildEditionHtml() {
     background: #142238;
   }
   .lead-art {
-    height: 147px;
+    height: 154px;
     border-top: 1px solid #DDD3BC;
     border-bottom: 1px solid #DDD3BC;
   }
@@ -421,32 +451,34 @@ export function buildEditionHtml() {
   }
   .lead-body .deck {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 10.3px;
-    line-height: 1.2;
-    color: #202835;
+    font-size: 10.25px;
+    line-height: 1.22;
+    color: #1D2532;
   }
   .lead-foot {
     margin-top: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 7px;
   }
   .lead-foot .why {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.7px;
+    font-size: 9.2px;
     line-height: 1.15;
-    color: #192230;
-    background: #F5F0E3;
+    color: #18212F;
+    background: #F6F0E2;
     border-left: 2.5px solid #B82920;
     padding: 2px 5px;
+    white-space: nowrap;
+    overflow: hidden;
     flex: 1;
   }
   .lead-foot .why strong {
     color: #9E2018;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 9.1px;
-    letter-spacing: 0.4px;
+    font-size: 8.8px;
+    letter-spacing: 0.35px;
   }
 
   /* STACKED CO-LEADS (#2 & #3) */
@@ -457,15 +489,16 @@ export function buildEditionHtml() {
   }
   .colead-card {
     background: #FFFFFF;
-    border: 1px solid #C6BCA4;
+    border: 1px solid #C4B9A0;
     border-radius: 3px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 1px 2px rgba(14,24,42,0.06);
   }
   .colead-inner {
     display: grid;
-    grid-template-columns: 170px 1fr;
+    grid-template-columns: 192px 1fr;
     flex: 1;
     min-height: 0;
   }
@@ -474,7 +507,7 @@ export function buildEditionHtml() {
     border-right: 1px solid #DDD3BC;
   }
   .colead-body {
-    padding: 4px 7px 4px 7px;
+    padding: 4px 7px 3.5px 7px;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -482,26 +515,26 @@ export function buildEditionHtml() {
   }
   .colead-body .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 14.4px;
+    font-size: 14.5px;
     font-weight: 700;
-    line-height: 1.08;
-    color: #10151F;
+    line-height: 1.07;
+    color: #0D131E;
   }
   .colead-body .deck {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.7px;
+    font-size: 9.65px;
     line-height: 1.18;
-    color: #252E3B;
+    color: #232C39;
   }
   .src-line {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 8.9px;
-    color: #5C6573;
+    font-size: 8.75px;
+    color: #556070;
     margin-top: auto;
     white-space: nowrap;
   }
 
-  /* BAND 3: 2x4 ILLUSTRATED SECONDARY CARDS */
+  /* BAND 3: 2x4 TALLER PAINTERLY SECONDARY GALLERY */
   .sub-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -509,18 +542,19 @@ export function buildEditionHtml() {
   }
   .sub-card {
     background: #FFFFFF;
-    border: 1px solid #C6BCA4;
+    border: 1px solid #C4B9A0;
     border-radius: 3px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 1px 2px rgba(14,24,42,0.05);
   }
   .sub-art {
-    height: 71px;
+    height: 81px;
     border-bottom: 1px solid #D4CBB4;
   }
   .sub-body {
-    padding: 3.5px 6px 3.5px 6px;
+    padding: 3.5px 6px 3px 6px;
     display: flex;
     flex-direction: column;
     gap: 1.5px;
@@ -528,29 +562,30 @@ export function buildEditionHtml() {
   }
   .sub-body .headline {
     font-family: "Sitka Display", Georgia, serif;
-    font-size: 13.7px;
+    font-size: 13.8px;
     font-weight: 700;
-    line-height: 1.08;
-    color: #10151F;
+    line-height: 1.07;
+    color: #0D131E;
   }
   .sub-body .deck {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.8px;
-    line-height: 1.17;
-    color: #27303C;
+    font-size: 9.65px;
+    line-height: 1.16;
+    color: #252E3B;
   }
 
   /* BAND 4: SUNLIT ROBINSON ATLAS + 22 SPACIOUS SINGLE-LINE DISPATCHES */
   .lower-band {
     display: grid;
-    grid-template-columns: 226px 1fr;
+    grid-template-columns: 236px 1fr;
     gap: 8px;
     background: #FFFFFF;
-    border: 1px solid #C6BCA4;
+    border: 1px solid #C4B9A0;
     border-radius: 3px;
     padding: 4px 7px;
     flex: 1;
     min-height: 0;
+    box-shadow: 0 1px 2px rgba(14,24,42,0.05);
   }
   .atlas-side {
     display: flex;
@@ -564,26 +599,26 @@ export function buildEditionHtml() {
     align-items: center;
     justify-content: space-between;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 10px;
+    font-size: 9.9px;
     font-weight: 700;
-    letter-spacing: 0.65px;
+    letter-spacing: 0.6px;
     color: #9E2018;
     border-bottom: 1.2px solid #D8CEB8;
     padding-bottom: 1.5px;
     text-transform: uppercase;
   }
   .band-head-sub {
-    color: #555E6D;
-    font-size: 9px;
+    color: #525C6B;
+    font-size: 8.9px;
     font-weight: 600;
   }
   .atlas-frame {
     flex: 0 0 124px;
     height: 124px;
-    border: 1px solid #8DA6BA;
+    border: 1px solid #89A3B8;
     border-radius: 2px;
     overflow: hidden;
-    background: #C5E0EE;
+    background: #C5E1F0;
   }
   .atlas-frame canvas {
     display: block;
@@ -592,25 +627,37 @@ export function buildEditionHtml() {
   }
   .atlas-cap {
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 8.6px;
+    font-size: 8.5px;
     font-weight: 600;
     letter-spacing: 0.3px;
-    color: #485262;
+    color: #465060;
     text-align: center;
     text-transform: uppercase;
+  }
+  .cert-mix-box {
+    background: #F8F3E8;
+    border: 1px solid #DCD2BC;
+    border-radius: 2px;
+    padding: 2.5px 5.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+  }
+  .cert-bar {
+    display: flex;
+    height: 4.5px;
+    border-radius: 2px;
+    overflow: hidden;
+    gap: 1px;
   }
   .cert-summary {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.5px 6px;
-    background: #F8F4EA;
-    border: 1px solid #DCD2BC;
-    border-radius: 2px;
-    padding: 2.5px 6px;
+    gap: 1px 6px;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 8.5px;
+    font-size: 8.4px;
     font-weight: 700;
-    color: #252E3C;
+    color: #232C3A;
   }
   .cs-chip {
     display: inline-flex;
@@ -645,10 +692,10 @@ export function buildEditionHtml() {
   }
   .idx-row {
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.2px;
+    font-size: 9.15px;
     line-height: 1.18;
-    letter-spacing: -0.06px;
-    color: #1D2430;
+    letter-spacing: -0.08px;
+    color: #1A222E;
     white-space: nowrap;
     overflow: hidden;
   }
@@ -667,30 +714,30 @@ export function buildEditionHtml() {
     margin-right: 2.5px;
   }
   .idx-loc {
-    color: #101620;
+    color: #0E1520;
     font-weight: 700;
   }
   .idx-src {
-    color: #5C6573;
-    font-size: 8.7px;
+    color: #5A6472;
+    font-size: 8.6px;
   }
 
   /* BAND 5: DATE AUDIT + VERIFICATION LEGEND FOOTER */
   .footer-band {
-    padding: 0 12px 5px 12px;
+    padding: 0 12px 4.5px 12px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2.5px;
   }
   .audit-bar {
     background: #FFF9EE;
     border: 1.2px solid #B82920;
     border-radius: 2px;
-    padding: 2.5px 7px;
+    padding: 2px 7px;
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.25px;
+    font-size: 9.2px;
     line-height: 1.2;
-    color: #242A35;
+    color: #222834;
     white-space: nowrap;
     overflow: hidden;
   }
@@ -699,7 +746,7 @@ export function buildEditionHtml() {
     background: #B82920;
     color: #FFFDF8;
     font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
-    font-size: 9px;
+    font-size: 8.9px;
     font-weight: 700;
     letter-spacing: 0.5px;
     padding: 1px 5px;
@@ -711,8 +758,8 @@ export function buildEditionHtml() {
     align-items: center;
     justify-content: space-between;
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 9.0px;
-    color: #363E4D;
+    font-size: 8.95px;
+    color: #343C4A;
     padding: 0 2px;
     white-space: nowrap;
   }
@@ -729,7 +776,7 @@ export function buildEditionHtml() {
     white-space: nowrap;
   }
   .leg-note {
-    color: #5C6573;
+    color: #586270;
     font-style: italic;
     white-space: nowrap;
   }
@@ -748,7 +795,7 @@ export function buildEditionHtml() {
           <div class="mast-count-sub">${esc(EDITION.countSub)}</div>
         </div>
       </div>
-      <div class="mast-ribbon">${esc(EDITION.subRibbon)}</div>
+      <div class="mast-ribbon">${ribbonParts}</div>
     </header>
 
     <section class="numbers-bar">
@@ -776,10 +823,13 @@ export function buildEditionHtml() {
         <div class="atlas-side">
           <div class="band-head"><span>WHERE IT HAPPENED</span><span class="band-head-sub">1–11 + dots #12–33</span></div>
           <div class="atlas-frame">
-            <canvas data-art="map" width="690" height="390"></canvas>
+            <canvas data-art="map" width="686" height="370"></canvas>
           </div>
           <div class="atlas-cap">6 continents · 15 regions · 33 dated stories</div>
-          <div class="cert-summary">${certSummary}</div>
+          <div class="cert-mix-box">
+            <div class="cert-bar">${certBarSegs}</div>
+            <div class="cert-summary">${certSummary}</div>
+          </div>
         </div>
         <div class="index-side">
           <div class="band-head"><span>ALSO ON SUNDAY 6 DECEMBER</span><span class="band-head-sub">22 more dated & sourced dispatches · square = verification tier</span></div>
